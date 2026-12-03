@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Services.Authentication;
@@ -118,27 +119,30 @@ public class WordDawgSessionManager : MonoBehaviour {
     private async void OnPlayerJoined(string playerId) {
         print($"~WordDawgSessionManager.OnPlayerJoined Player joined the session: {playerId}");
 
-        // Check if the session has reached 2 players (Host + Client)
-        if (CurrentSession.Players.Count >= 2) {
-            print("~WordDawgSessionManager Lobby is full! Starting game automatically...");
+        if (CurrentSession == null || CurrentSession.Players.Count < 2)
+            return;
 
-            // Unsubscribe so this doesn't fire again
-            CurrentSession.PlayerJoined -= OnPlayerJoined;
+        print("~WordDawgSessionManager Lobby is full! Starting game automatically...");
 
-            if (NetworkManager.Singleton.IsHost) {
-                // Give Unity and NGO a brief moment to finish spawning and syncing network channels
-                await Task.Delay(4500);
+        // Unsubscribe so this doesn't fire again
+        CurrentSession.PlayerJoined -= OnPlayerJoined;
 
-                print("~WordDawgSessionManager.OnPlayerJoined call gameManager");
-                gameManager.NewHostedGame();
-            }
-        }
+        // Give Unity and NGO a brief moment to finish spawning and syncing network channels
+        await Task.Delay(4500);
+
+        var nm = NetworkManager.Singleton;
+        if (CurrentSession == null || CurrentSession.Players.Count < 2 || nm == null || !nm.IsHost)
+            return;
+
+        print("~WordDawgSessionManager.OnPlayerJoined call gameManager");
+        gameManager.NewHostedGame();
     }
 
     public async Task LeaveSessionAsync() {
         if (CurrentSession == null) return;
 
         try {
+            CurrentSession.PlayerJoined -= OnPlayerJoined;
             await CurrentSession.LeaveAsync();
         }
         catch (Exception e) {
@@ -146,6 +150,101 @@ public class WordDawgSessionManager : MonoBehaviour {
         }
         finally {
             CurrentSession = null;
+        }
+    }
+
+    public async Task ResetSessionStateAsync(bool shutdownNetworkManager = true) {
+        if (CurrentSession != null) {
+            CurrentSession.PlayerJoined -= OnPlayerJoined;
+
+            try {
+                if (CurrentSession.IsHost) {
+                    await CurrentSession.AsHost().DeleteAsync();
+                }
+                else {
+                    await CurrentSession.LeaveAsync();
+                }
+            }
+            catch (Exception e) {
+                Debug.LogWarning($"~WordDawgSessionManager.ResetSessionStateAsync Cleanup warning: {e.Message}");
+            }
+            finally {
+                CurrentSession = null;
+            }
+        }
+
+        if (shutdownNetworkManager && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening) {
+            NetworkManager.Singleton.Shutdown();
+        }
+    }
+
+    public async Task DeleteAllSessionsAsync(bool onlyMatchingSessionName = true) {
+        await InitializeAsync();
+
+        // 1. Clean up CurrentSession first (delete if host, otherwise leave)
+        if (CurrentSession != null) {
+            try {
+                CurrentSession.PlayerJoined -= OnPlayerJoined;
+
+                if (CurrentSession.IsHost) {
+                    await CurrentSession.AsHost().DeleteAsync();
+                    print(
+                        $"~WordDawgSessionManager.DeleteAllSessionsAsync Deleted current host session: {CurrentSession.Id}");
+                }
+                else {
+                    await CurrentSession.LeaveAsync();
+                    print($"~WordDawgSessionManager.DeleteAllSessionsAsync Left current session: {CurrentSession.Id}");
+                }
+            }
+            catch (Exception e) {
+                Debug.LogWarning(
+                    $"~WordDawgSessionManager.DeleteAllSessionsAsync Current session cleanup warning: {e.Message}");
+            }
+            finally {
+                CurrentSession = null;
+            }
+        }
+
+        // 2. Query active public sessions and clean up any reachable ones
+        try {
+            var queryOptions = new QuerySessionsOptions();
+            var results = await MultiplayerService.Instance.QuerySessionsAsync(queryOptions);
+
+            if (results?.Sessions == null || results.Sessions.Count == 0) {
+                print("~WordDawgSessionManager.DeleteAllSessionsAsync No active public sessions found.");
+                return;
+            }
+
+            // Copy session IDs so joining/deleting doesn't mutate the query collection mid-loop
+            var sessionIdsToCheck = new List<string>();
+            foreach (var summary in results.Sessions) {
+                if (!onlyMatchingSessionName || summary.Name == SESSION_NAME) {
+                    sessionIdsToCheck.Add(summary.Id);
+                }
+            }
+
+            foreach (var sessionId in sessionIdsToCheck) {
+                ISession tempSession = null;
+                try {
+                    tempSession = await MultiplayerService.Instance.JoinSessionByIdAsync(sessionId);
+
+                    if (tempSession.IsHost) {
+                        await tempSession.AsHost().DeleteAsync();
+                        print($"~WordDawgSessionManager.DeleteAllSessionsAsync Deleted session '{sessionId}'");
+                    }
+                    else {
+                        await tempSession.LeaveAsync();
+                        print($"~WordDawgSessionManager.DeleteAllSessionsAsync Left session '{sessionId}'");
+                    }
+                }
+                catch (Exception e) {
+                    Debug.LogWarning(
+                        $"~WordDawgSessionManager.DeleteAllSessionsAsync Could not remove session '{sessionId}': {e.Message}");
+                }
+            }
+        }
+        catch (Exception e) {
+            Debug.LogError($"~WordDawgSessionManager.DeleteAllSessionsAsync Failed querying/deleting sessions: {e}");
         }
     }
 }

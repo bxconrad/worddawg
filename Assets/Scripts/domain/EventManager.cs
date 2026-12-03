@@ -28,6 +28,7 @@ public class EventManager : NetworkBehaviour {
     public event EventHandler<RackContentsEventArgs> OnDeal;
     public event EventHandler<SubmitWordEventArgs> OnSubmitWord;
     public event EventHandler<EventArgs> OnGameEnd;
+    public event EventHandler<EventArgs> OnRepeatGame;
     public event EventHandler<EventArgs> OnReplaceRack;
     public event EventHandler<StartSetupEventArgs> OnNotifyClientStarted;
     public event EventHandler<StartSetupEventArgs> OnNotifyHostStarted;
@@ -47,7 +48,6 @@ public class EventManager : NetworkBehaviour {
     [Rpc(SendTo.Server)]
     public void TriggerOnClientStartedRpc(string userName) {
         print($"~*** EventManager.TriggerOnClientStartedRpc {userName}");
-        //    if (!IsHost) {
         OnNotifyClientStarted?.Invoke(this, new StartSetupEventArgs {
             localClientId = NetworkManager.Singleton.LocalClientId,
             userName = userName
@@ -56,11 +56,53 @@ public class EventManager : NetworkBehaviour {
 
     [Rpc(SendTo.NotServer)]
     public void TriggerOnHostStartedRpc(string userName) {
-         print($"~~~~EventManager.TriggerOnHostStartedRpc {userName}");
+        print($"~~~~EventManager.TriggerOnHostStartedRpc {userName}");
         OnNotifyHostStarted?.Invoke(this, new StartSetupEventArgs {
             localClientId = NetworkManager.Singleton.LocalClientId,
             userName = userName
         });
+    }
+
+    public void TriggerOnNewNewGame() {
+        print("~EventManager.TriggerOnRepeatGame");
+        if (IsNotHosted()) {
+            TriggerOnRepeatGameLocal();
+        }
+        else {
+            TriggerOnRepeatGameRpc();
+        }
+    }
+
+    public void TriggerOnRepeatGame() {
+        print("~EventManager.TriggerOnRepeatGame");
+        if (IsNotHosted()) {
+            TriggerOnRepeatGameLocal();
+        }
+        else {
+            TriggerOnRepeatGameRpc();
+        }
+    }
+
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void TriggerOnRepeatGameRpc() {
+        print("~EventManager.TriggerOnRepeatGameRpc ");
+        TriggerOnRepeatGameLocal();
+    }
+
+    private void TriggerOnRepeatGameLocal() {
+        print("~EventManager.TriggerOnRepeatGameLocal");
+        OnRepeatGame?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void TriggerOnNewGameEnd() {
+        print("~EventManager.TriggerOnGameEnd");
+        if (IsNotHosted()) {
+            TriggerOnGameEndLocal();
+        }
+        else {
+            TriggerOnGameEndRpc();
+        }
     }
 
     public void TriggerOnGameEnd() {

@@ -65,7 +65,6 @@ public class GameManager : MonoBehaviour {
 
     public void Start() {
         Toast.Dismiss();
-//        gameObject.SetActive(true);
         ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
         InactivateOtherCanvases();
         settingsWidget.SetActive(true);
@@ -83,14 +82,15 @@ public class GameManager : MonoBehaviour {
         print("~GameManager.OnEnable\n");
         EventManager.Instance.OnGameStart += OnGameStartEvent;
         EventManager.Instance.OnGameEnd += OnGameEndEvent;
+        EventManager.Instance.OnRepeatGame += OnRepeatGameEvent;
     }
 
     private void OnDisable() {
         print("~GameManager.OnDisable\n");
         EventManager.Instance.OnGameStart -= OnGameStartEvent;
+        EventManager.Instance.OnRepeatGame -= OnRepeatGameEvent;
         EventManager.Instance.OnGameEnd -= OnGameEndEvent;
     }
-
 
     public void Initialize() {
         print("~GameManager.Initialize\n");
@@ -109,15 +109,19 @@ public class GameManager : MonoBehaviour {
 
     // GameManager registers to listen for OnGameStartEvent in Start()
     //    EventManager.Instance.OnGameStart += OnGameStartEvent;
-    // NewHostedGame calls EventManager.TriggerOnGameStart
+    // WordDogSessionManager.NewHostedGame calls EventManager.TriggerOnGameStart
     // It invokes event OnGameStart?.Invoke(this, EventArgs.Empty);
     // This OnGameStartEvent is fired when the event is invoked
     // It runs on both the host and the client for hosted games only
+    // NewGame() -> UpdateBoardHosted.NewGame which does nothing
+    // UpdateBoardHosted.Start calls EventManager.TriggerOnClientStartedRpc to let host know when client starts
+    // UpdateBoardHosted.OnNotifyClientStarted calls EventManager.TriggerOnHostStarted which calls base.NewGame and things actually start
     private void OnGameStartEvent(object sender, EventArgs eventArgs) {
         print($"~GameManager.OnGameStartEvent updateBoard {updateBoard} \n");
         gameParameters.Initialize();
         gameParameters.gameMode = Stats.PREFS_ST_MODE_HOSTED;
         gameParameters.numLetters = MyPrefs.DEFAULT_NUM_LETTERS_TWO_PLAYER;
+        gameParameters.numLetters = 20;
         NewGame();
     }
 
@@ -126,18 +130,15 @@ public class GameManager : MonoBehaviour {
         print($"~GameManager.NewGame {gameParameters}\n");
         InactivateOtherCanvases();
         lobbyCanvasGroup.alpha = 0;
-        //updateBoardCanvasGroup.alpha = 1;
         UpdateTimeScorePanel(); // bcdo low, move to updateBoard
 
         audioSource.mute = !Settings.GetIsSound();
-        //gameObject.SetActive(false);
         ScreenFader.InactivateCanvasGroup(gameManagerCanvasGroup);
         settingsWidget.SetActive(false);
         updateBoard = updateBoardFactory.SelectBoardForCurrentMode(gameParameters);
         print(
             $"~GameManager.NewGame afterUBF  GetType {updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
         updateBoard.NewGame();
-//        var isExistingUpdateBoard = UpdateBoardFactoryForNewGame();
         print(
             $"~GameManager.NewGame after updateBoard.NewGame  GetType{updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
     }
@@ -181,7 +182,6 @@ public class GameManager : MonoBehaviour {
         print("~GameManager.NewCustomGamePlay \n");
         prefsContainer.SetActive(false);
         ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
-//        gameObject.SetActive(true);
         InitializeCustomGameParameters();
         NewGame();
     }
@@ -247,7 +247,9 @@ public class GameManager : MonoBehaviour {
 
     public void RepeatGame() {
         print("~GameManager.RepeatGame \n");
-        if (Stats.PREFS_ST_MODE_CUSTOM.Equals(gameParameters.gameMode))
+        if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode))
+            EventManager.Instance.TriggerOnRepeatGame();
+        else if (Stats.PREFS_ST_MODE_CUSTOM.Equals(gameParameters.gameMode))
             NewCustomGamePlay();
         else if (Stats.PREFS_ST_MODE_GOTD.Equals(gameParameters.gameMode))
             NewGameOfTheDay();
@@ -292,6 +294,10 @@ public class GameManager : MonoBehaviour {
         EndGame();
     }
 
+    private void OnRepeatGameEvent(object sender, EventArgs eventArgs) {
+        EventManager.Instance.TriggerOnGameStart("");
+    }
+
     public async Task EndGame() {
         print("~GameManager.EndGame\n");
         Toast.Dismiss();
@@ -303,7 +309,7 @@ public class GameManager : MonoBehaviour {
 
         endGameContainer.SetActive(true);
         var players = updateBoard.GetPlayers();
-        if (gameParameters.isBot) {
+        if (gameParameters.isBot || Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
             stats.gameObject.SetActive(false);
             statsTwoPlayer.gameObject.SetActive(true);
             logoImage2.SetActive(true);

@@ -2,17 +2,16 @@
 using Random = UnityEngine.Random;
 
 public class UpdateBoardHosted : UpdateBoardTwo {
+    private bool isRepeat;
+
     protected void Start() {
         print("~UpdateBoardHosted.Start");
-        // when client is ready, notify the server 
         // initializeVariables no longer runs in base.start, it gets called on NewGame()
         // but since hosted doesn't call NewGame to start we call it here.. for now
+        isRepeat = true;
         InitializeVariables();
 
-        if (EventManager.Instance.IsServer) return;
-        var userName = gameParameters.userName + "-CLIENT";
-        print($"UpdateBoardHosted.Start call TriggerOnClientStartedRpc {userName}");
-        EventManager.Instance.TriggerOnClientStartedRpc(userName);
+        TriggerClientStarted();
     }
 
     protected override void OnEnable() {
@@ -29,9 +28,21 @@ public class UpdateBoardHosted : UpdateBoardTwo {
         EventManager.Instance.OnNotifyHostStarted -= OnNotifyHostStartedEvent;
     }
 
+    private void TriggerClientStarted() {
+        if (EventManager.Instance.IsServer) return;
+        // when client is ready, notify the server 
+        var userName = gameParameters.userName + "-CLIENT";
+        print($"UpdateBoardHosted.Start call TriggerOnClientStartedRpc {userName}");
+        EventManager.Instance.TriggerOnClientStartedRpc(userName);
+    }
+
     // override NewGame so it doesn't do anything. We will call base.NewGame when client and server are started
     public override void NewGame() {
-        print("~UpdateBoardHosted.NewGame do nothing \n");
+        print("~UpdateBoardHosted.NewGame do nothing  \n");
+        // if (isRepeat) {
+        //     //bcdo not good . depends on NewGame running b4 start
+        //     Start();
+        // }
     }
 
     // this event will be triggered on the client after the host receives the client started notification

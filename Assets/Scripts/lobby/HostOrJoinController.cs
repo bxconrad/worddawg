@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class HostOrJoinController : MonoBehaviour {
     [SerializeField] private WordDawgSessionManager sessionManager;
+    [SerializeField] private EndGameHandler endGameHandler;
     [SerializeField] private StandardPopup standardPopup;
     [SerializeField] private Button exitButton;
 
@@ -21,6 +22,7 @@ public class HostOrJoinController : MonoBehaviour {
             exitButton.onClick.RemoveListener(OnExitButtonClicked);
         }
     }
+
 
     private void OnExitButtonClicked() {
         print("~HostOrJoinController.HandleExitClicked\n");

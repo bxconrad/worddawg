@@ -162,7 +162,6 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         }
     }
 
-
     // Major submit processing for valid submit. Called from Submit button
     protected void UpdateBoardForValidSubmit(string newWordString) {
         print($"~~UpdateBoardAbstract.UpdateBoardForValidSubmit newWordString  {newWordString} \n");
@@ -187,6 +186,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         // Update the display after submit
         UpdateAfterSubmit(word);
         NextTurn();
+
         print("~UpdateBoardAbstract.OnUpdateWordEvent call TriggerOnDealRpc ");
         EventManager.Instance.TriggerOnDeal(e.rackWord); //bcdo move to UpdateAfterSubmit or nextturn?
         print("~UpdateBoardAbstract.UpdateWordOnValidSubmitEvent \n");
