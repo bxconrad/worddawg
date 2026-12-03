@@ -45,11 +45,11 @@ public class MyPrefs : MonoBehaviour {
         PREFS_RT_LANGUAGE, PREFS_RT_LETTERS, PREFS_RT_RACK_LETTERS, PREFS_RT_USER_NAME
     };
 
-    public static Dictionary<int, string> BOT_NAMES = new() {
-        { 0, "LittleBot" },
-        { 1, "DinoBot" },
-        { 2, "RaptorBot" },
-        { 3, "TRexBot" },
+    public static readonly Dictionary<int, string> BOT_NAMES = new() {
+        { 0, "LizardBot" },
+        { 1, "RaptorBot" },
+        { 2, "TRexBot" },
+        { 3, "UnusedBot" },
         { 4, "BotZilla" }
     };
 
@@ -85,7 +85,7 @@ public class MyPrefs : MonoBehaviour {
         soundToggle.onValueChanged.AddListener(delegate { SoundToggleValueChanged(soundToggle); });
         soundToggle.isOn = GetIsSound();
         twoPlayerToggle.onValueChanged.AddListener(delegate { TwoPlayerToggleValueChanged(twoPlayerToggle); });
-        twoPlayerToggle.isOn = GetIsTwoPlayer();
+        twoPlayerToggle.isOn = GetIsBot();
         humanPlayerToggle.onValueChanged.AddListener(delegate { HumanPlayerToggleValueChanged(humanPlayerToggle); });
         humanPlayerToggle.isOn = GetIsHumanPlayer();
         BotSelectList(botLevelDropdown);
@@ -283,7 +283,7 @@ public class MyPrefs : MonoBehaviour {
         return PlayerPrefs.GetString(PREFS_RT_IS_HUMANPLAYER, DEFAULT_IS_HUMANPLAYER).ToUpper().Equals("TRUE");
     }
 
-    public static bool GetIsTwoPlayer() {
+    public static bool GetIsBot() {
         return PlayerPrefs.GetString(PREFS_RT_IS_TWOPLAYER, DEFAULT_IS_TWOPLAYER).ToUpper().Equals("TRUE");
     }
 

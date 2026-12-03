@@ -2,18 +2,19 @@
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Unity.Netcode;
 using UnityEngine;
 using Random = System.Random;
 
 public class Dealer : MonoBehaviour {
     [SerializeField] private CountdownTimer countDown;
     [SerializeField] private GameManager gameManager;
-    [SerializeField] private BetterRack betterRack;
     [SerializeField] private GameParameters gameParameters;
     [SerializeField] private AudioSource audioSource;
     private readonly List<string> letters = new();
     private Random aRandom;
     private int consMax;
+    private string currentRackLetters;
     private AudioClip howl;
     private int lengthForDuplicates;
     private int numLettersDealt;
@@ -23,8 +24,24 @@ public class Dealer : MonoBehaviour {
         howl = Resources.Load("dogHowlingAtMoon") as AudioClip;
     }
 
+    public void OnEnable() {
+        print("~Dealer.OnEnable \n");
+        EventManager.Instance.OnDeal += OnDealEvent;
+    }
+
+    public void OnDisable() {
+        print("~Dealer.OnDisable \n");
+        EventManager.Instance.OnDeal -= OnDealEvent;
+    }
+
+    private void OnDealEvent(object sender, EventManager.RackContentsEventArgs e) {
+        print(
+            $"~Dealer.OnDealEvent rackLetters {e.rackLetters}   Host? {NetworkManager.Singleton.IsHost}  Client? {NetworkManager.Singleton.IsClient} ");
+        Deal(e.rackLetters);
+    }
+
     public void Initialize() {
-        print("~Dealer.InitializeWord \n");
+        print("~Dealer.Initialize \n");
         numLettersDealt = 0;
         numLettersDealt = 0;
         letters.Clear();
@@ -32,11 +49,10 @@ public class Dealer : MonoBehaviour {
         vowelMax = (int)(gameParameters.numRackLetters * .6);
         lengthForDuplicates = (int)(gameParameters.numRackLetters * .45);
         FillLetterBag();
-        betterRack.ClearRack();
-        Deal();
         print(
-            $"~Dealer.InitializeWord complete #letters  {letters.Count} consMax {consMax} vowelMax {vowelMax} lengthForDuplicates {lengthForDuplicates}\n");
+            $"~Dealer.Initialize complete #letters  {letters.Count} consMax {consMax} vowelMax {vowelMax} lengthForDuplicates {lengthForDuplicates}\n");
     }
+
 
     private void FillLetterBag() {
         print($"~Dealer.FillLetterBag *start* #letters  {letters.Count} lang {gameParameters.language}\n");
@@ -75,47 +91,44 @@ public class Dealer : MonoBehaviour {
         }
     }
 
-    public void DealNewRack() {
-        betterRack.ClearRack();
-        Deal();
-    }
-
-    public void Deal() {
+    private void Deal(string inRackLetters) {
         print(
-            $"~Dealer.Deal begin word *{betterRack.GetWord().Trim()} timed {gameParameters.isTimed} lettersCount {letters.Count()}  lt? {letters.Count() <= gameParameters.numRackLetters}\n");
+            $"~Dealer.Deal begin rackLetters -{inRackLetters}- timed {gameParameters.isTimed} lettersCount {letters.Count()}  lt? {letters.Count() <= gameParameters.numRackLetters}\n");
 
         // calculate how many letters are needed from the rack
-        var numLettersNeeded = gameParameters.numRackLetters - betterRack.GetWord().Trim().Length;
-        var rackLetters = betterRack.GetWord().Trim();
+        var numLettersNeeded = gameParameters.numRackLetters - inRackLetters.Length;
 
         for (var i = 0; i < numLettersNeeded && IsDealable(); i++) {
             //print($"~Dealer.Deal i{i}\n");
             numLettersDealt++;
-            rackLetters += letters[0];
-            //print($"~Dealer.Deal addLetter rackLetters {rackLetters}\n");
+            inRackLetters += letters[0];
             letters.RemoveAt(0);
-            rackLetters = FixLetterDistribution(rackLetters);
+            inRackLetters = FixLetterDistribution(inRackLetters);
         }
-
-        if (rackLetters.Length == 0) {
+        currentRackLetters = inRackLetters;
+        if (currentRackLetters.Length == 0) {
+            //bcdo use event
             print(
-                $"~Dealer.Deal calling endGame  rackLetters {rackLetters} muteSound? {audioSource.mute} numLettersNeeded {numLettersNeeded}\n");
+                $"~Dealer.Deal calling endGame  currentRackLetters {currentRackLetters} numLettersNeeded {numLettersNeeded}\n");
             // bcHack. audio would not play in EndGame so we do it here.
             audioSource.PlayOneShot(howl);
+            EventManager.Instance.TriggerOnGameEnd();
             _ = gameManager.EndGame();
             return;
         }
-
-        betterRack.InitializeTiles(rackLetters);
-        countDown.SetText(GetTotalNumLettersLeft().ToString());
+        // Dealing is only done on Server.
+        // After deal, tell both the host and the client that the rack has changed
+        // and trigger the OnRackChanged Event locally for the Rack listener
+        EventManager.Instance.TriggerOnRackChanged(currentRackLetters, IsNearEndGame());
+        countDown.SetText(GetTotalNumLettersLeft().ToString()); //bcdo use event
         print(
-            $"~Dealer.Deal return  rack {betterRack.GetWord()} numLettersNeeded {numLettersNeeded} numLettersDealt {numLettersDealt}\n");
-        //betterRack.InitializeTilesCoroutine(rackLetters);
+            $"~Dealer.Deal return currentRackLetters {currentRackLetters} numLettersNeeded {numLettersNeeded} numLettersDealt {numLettersDealt} totalNumLettersLeft {GetTotalNumLettersLeft()}\n");
     }
+
 
     private string FixLetterDistribution(string dealString) {
         //bcdo small bug here. we should fix distribution when we first hit last rack
-        // dont reset letters at end of untimed game
+        // don't reset letters at end of untimed game
         var savedDealString = dealString;
         dealString = FixConsonantOrVowels(dealString);
         dealString = FixDuplicates(dealString);
@@ -163,8 +176,6 @@ public class Dealer : MonoBehaviour {
             }
 
             distinctCount = updatedDealString.ToString().Distinct().Count();
-            // print($"~Dealer.FixDuplicates *Fix* updatedDealString {updatedDealString} dealString {dealString +
-            //       " distinctCount {distinctCount}\n");
         }
 
         if (isFix)
@@ -191,7 +202,7 @@ public class Dealer : MonoBehaviour {
         var lastLetterIndex = dealString.Length - 1;
         // switch the last letter if we have too many cons or vowels
         if (numCons > consMax || numVowels > vowelMax) {
-            print($"~Dealer.FixConsonantOrVowels  ~~~ dealString  {dealString} sb {updatedDealString}\n");
+            // print($"~Dealer.FixConsonantOrVowels  ~~~ dealString  {dealString} sb {updatedDealString}\n");
             var dealLetter = updatedDealString[lastLetterIndex].ToString(); // get the letter from the dealString
             // update if we now have a good distribution
             var isConsMax = numCons > consMax;
@@ -243,7 +254,7 @@ public class Dealer : MonoBehaviour {
             }
         }
 
-        var which = isVowel ? "vowel" : "consonant";
+        //var which = isVowel ? "vowel" : "consonant";
         //bcdo     print($"~Dealer.BuyMeAVowelOrConsonant  *** Unable to find {which} in letters[]. numLetters {letters.Count}\n");
         return -1;
     }
@@ -267,17 +278,19 @@ public class Dealer : MonoBehaviour {
             }
         }
 
-        return letters.Count > 0 && GetNumLetters() - numLettersDealt > 0;
+        var retVal = letters.Count > 0 && GetNumLetters() - numLettersDealt > 0;
+        // print( $"~Dealer.IsDealable isDealable {retVal} lCount {letters.Count} numLetters {GetNumLetters()}  numLettersDealt {numLettersDealt} \n");
+        return retVal;
     }
 
     // this includes letters in rack
-    public int GetTotalNumLettersLeft() {
-        var numLeft = GetNumLetters() - numLettersDealt + betterRack.GetWord().Trim().Length;
+    private int GetTotalNumLettersLeft() {
+        var numLeft = GetNumLetters() - numLettersDealt + currentRackLetters.Trim().Length;
         //bcdo   print($"~Dealer.GetTotalNumLettersLeft  {numLeft} numLtrs {GetNumLetters()} numLettersDealt {numLettersDealt} ltrCount {letters.Count()}\n");
         return numLeft;
     }
 
-    public bool IsNearEndGame() {
+    private bool IsNearEndGame() {
         return !gameParameters.isTimed && GetTotalNumLettersLeft() <= gameParameters.numRackLetters;
     }
 
@@ -291,12 +304,12 @@ public class Dealer : MonoBehaviour {
     }
 
 
-    private string LetterBagToString() {
-        var word = "";
-        foreach (var letter in letters) {
-            word += letter;
-        }
-
-        return word;
-    }
+    // private string LetterBagToString() {
+    //     var word = "";
+    //     foreach (var letter in letters) {
+    //         word += letter;
+    //     }
+    //
+    //     return word;
+    // }
 }

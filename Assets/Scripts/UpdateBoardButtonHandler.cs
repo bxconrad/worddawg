@@ -3,43 +3,52 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class UpdateBoardButtonHandler : MonoBehaviour {
-    public TextMeshProUGUI text;
-    public UpdateBoardAbstract updateBoard;
+    [SerializeField] private Button replace;
+    [SerializeField] public TextMeshProUGUI text;
+    public bool IsNearEndGame;
+    private readonly Color32 myPurple = new(102, 45, 145, 255);
+    private UpdateBoardAbstract updateBoard;
 
-    private void Awake() {
-        text = GetComponentInChildren<TextMeshProUGUI>();
-        //  updateBoard = GetComponentInParent<UpdateBoardAbstract>();
-        print($"~UpdateBoardButtonHandler.Awake updateBoard {updateBoard}\n");
+    private void OnEnable() {
+        Debug.Log("UpdateBoardButtonHandler.OnEnable");
+        EventManager.Instance.OnRackChanged += OnRackChangedEvent;
     }
 
-    public void ChangeForEndGame() {
-        print("~UpdateBoardButtonHandler.ChangeForEndGame " + GetComponent<Image>() + text.text + "\n");
-        GetComponent<Image>().color = Color.red;
-        text.text = "End";
+    private void OnDisable() {
+        Debug.Log("UpdateBoardButtonHandler.OnDisable");
+        EventManager.Instance.OnRackChanged -= OnRackChangedEvent;
+    }
+
+    private void OnRackChangedEvent(object sender, EventManager.RackContentsEventArgs e) {
+        print("~UpdateBoardButtonHandler.OnRackChangedEvent\n");
+        if (e.isNearEnd) {
+            IsNearEndGame = true;
+            replace.GetComponent<Image>().color = Color.red;
+            text.text = "End";
+        }
     }
 
     public void Initialize() {
         updateBoard = ServiceLocator.instance.updateBoard;
+        IsNearEndGame = false;
 
-        var myPurple = new Color32(102, 45, 145, 255);
-        print("~UpdateBoardButtonHandler.InitializeWord " + text.text + "\n");
-        GetComponent<Image>().color = myPurple;
+        replace.GetComponent<Image>().color = myPurple;
         text.text = "RACK";
+        print("~UpdateBoardButtonHandler.Initialize " + text.text + "\n");
     }
 
-    public void OnButtonClick(string buttonString) {
-        print("~UpdateBoardButtonHandler.OnButtonClick " + buttonString);
-        if ("REPLACE".Equals(buttonString) || "RACK".Equals(buttonString) || "END".Equals(buttonString)) {
-            updateBoard.ReplaceRackButton();
-        }
-        else if ("CANCEL".Equals(buttonString)) {
-            updateBoard.CancelUpdateButton();
-        }
-        else if ("SUBMIT".Equals(buttonString)) {
-            updateBoard.SubmitInputWordButton();
-        }
-        else {
-            print("~UpdateBoardButtonHandler.OnButtonClick unknown call " + buttonString);
-        }
+    public void CancelButtonClick() {
+        print("~UpdateBoardButtonHandler.CancelButtonClick ");
+        updateBoard.CancelUpdateButton();
+    }
+
+    public void ReplaceButtonClick() {
+        print("~UpdateBoardButtonHandler.ReplaceButtonClick ");
+        updateBoard.BeginReplaceRackEvent();
+    }
+
+    public void SubmitButtonClick() {
+        print("~UpdateBoardButtonHandler.SubmitButtonClick ");
+        updateBoard.SubmitInputWordButton();
     }
 }

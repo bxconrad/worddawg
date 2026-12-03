@@ -18,6 +18,8 @@ public class UpdatePanelLayout : MonoBehaviour {
 
         isUpdateWordGrid = true;
         if (isFirst || (Screen.height >= Screen.width && !isPortrait)) {
+            print(
+                $"~UpdatePanelLayout.Update call DisplayPortrait isFirst {isFirst} isPortrait {isPortrait}  h>w {Screen.height >= Screen.width && !isPortrait} \n"); // + leftPanel.GetComponent<RectTransform>().rect.width + "\n");
             DisplayPortrait();
             isFirst = false;
         }

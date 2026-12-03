@@ -3,20 +3,19 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class ScoreGrid : MonoBehaviour {
-    [SerializeField] public TMP_Text name;
+    [SerializeField] public TMP_Text userName;
     [SerializeField] public TMP_Text totalScore;
     [SerializeField] public Image image;
 
     public void Initialize() {
-        name.text = "";
+        userName.text = "";
         totalScore.text = "";
     }
 
     public void DisplayActiveTurn() {
         image.color = Color.white;
-        name.color = Color.black;
-        name.fontStyle = FontStyles.Bold;
-        // name.fontStyle = FontStyles.UpperCase;
+        userName.color = Color.black;
+        userName.fontStyle = FontStyles.Bold;
         totalScore.color = Color.black;
         totalScore.fontStyle = FontStyles.Bold;
     }
@@ -24,10 +23,10 @@ public class ScoreGrid : MonoBehaviour {
     public void DisplayInactiveTurn() {
         var myColor = new Color(.5f, .5f, .5f, 1.0f);
         image.color = Color.black;
-        name.color = myColor; // Color.tan;
-        name.fontStyle = FontStyles.Normal;
+        userName.color = myColor; // Color.tan;
+        userName.fontStyle = FontStyles.Normal;
 
-        totalScore.color = myColor; //
+        totalScore.color = Color.white; //
         totalScore.fontStyle = FontStyles.Normal;
     }
 }

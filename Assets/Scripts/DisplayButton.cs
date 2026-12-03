@@ -28,7 +28,7 @@ public class DisplayButton : MonoBehaviour {
     }
 
     public Word GetWord() {
-        print("~DisplayButton.GetWordText " + word + "\n");
+        //print("~DisplayButton.GetWord " + word + "\n");
         return word;
     }
 

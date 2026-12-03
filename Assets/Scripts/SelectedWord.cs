@@ -48,7 +48,7 @@ public class SelectedWord : MonoBehaviour, IDragHandler, IEndDragHandler {
     }
 
     public void SetInteractable(bool isInteractable) {
-        //print("~BetterRack.InitializeTiles word {" + word + "} #tiles " + tiles.Length + "\n");
+        //print("~SelectedWord.InitializeTiles word {" + word + "} #tiles " + tiles.Length + "\n");
         foreach (var tile in tiles) {
             tile.SetInteractable(isInteractable);
         }
@@ -71,14 +71,14 @@ public class SelectedWord : MonoBehaviour, IDragHandler, IEndDragHandler {
     }
 
 
-    public void InitializeWord(Word wordObject) {
-        wordObject = wordObject;
+    public void InitializeWord(Word imWordObject) {
+        wordObject = imWordObject;
         // Tile willo display Qu for #. 
         InitializeTiles(wordObject.GetCurrentContents());
     }
 
     public void InitializeTiles(string word) {
-        print("~SelectedWord.InitializeTiles tiles " + tiles.Length + " word {" + word + "}\n");
+        print($"~SelectedWord.InitializeTiles tiles {tiles.Length} word {word}\n");
         var wordChars = word.ToCharArray();
 
         for (var i = 0; i < tiles.Length; i++) {
@@ -126,7 +126,7 @@ public class SelectedWord : MonoBehaviour, IDragHandler, IEndDragHandler {
     public bool isAllLettersUsed() {
         for (var i = 0; i < tiles.Length; i++) {
             if (tiles[i].IsUnselected()) {
-                print("~SelectedWord.isAllLettersUsed rtn false i=" + i + " letter " + tiles[i].state.name + "\n");
+                print($"SelectedWord.isAllLettersUsed rtn false i={i} letter {tiles[i].state.name}\n");
                 return false;
             }
         }

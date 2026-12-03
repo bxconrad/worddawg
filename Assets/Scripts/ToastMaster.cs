@@ -31,21 +31,22 @@ public class ToastMaster : MonoBehaviour {
 
     public void UpdateScoreText(Player player) {
         scoreText.text = player.currentWord != null
-            ? player.currentScore.ToString().PadRight(5) + player.currentWord.currentWordHistory.score
+            ? player.currentScore.ToString().PadRight(5) + player.currentWord.score
             : "0     0";
     }
 
     public void ShowToastMessage(Player player) {
         //if (player.isBot) return;
         var wordContents = player.currentWord.GetDisplayContents();
-        var wordScore = player.currentWord.currentWordHistory.score;
+        var wordScore = player.currentWord.score;
         var msg = "";
         var toastTime = 15f;
         Toast.Dismiss();
-        if (player.currentWord.currentWordHistory.isDogBonusWord) {
+        if (player.currentWord.isDogBonusWord) {
             print("~ScoreManager.SendToastMessage howl ");
             audioSource.PlayOneShot(howl);
-            msg = "Arooo! Special Word Dawg Bonus for " + wordContents + "!!!\n";
+            var dogBonus = player.isBot ? 100 : 250;
+            msg = $"Arooo! Special {dogBonus} Point Word Dawg Bonus for {wordContents}!!!\n";
             _ = transformShaker.ABeginRandomSpins(logoImages, .3f, 4);
 
             print("~ScoreManager.SendToastMessage IsDogBonusWord ");
@@ -70,20 +71,17 @@ public class ToastMaster : MonoBehaviour {
                 audioSource.PlayOneShot(woof);
             }
 
-            msg = wordScore + " points! " + ComplimentHandler.instance.GetRandomCompliment();
+            msg = $"{wordScore} points! " + ComplimentHandler.instance.GetRandomCompliment();
             _ = transformShaker.ABeginRandomSpins(logoImages, .3f, 2);
         }
 
         if (msg.Equals("")) {
             if (player.numWords < 3 && player.numChangedWords == 0)
-                msg = "See if you can modify " + wordContents + ". Select " + wordContents +
-                      " from the list of words. You must use ALL the letters in " + wordContents +
-                      " plus at least ONE letter from the rack.";
+                msg =
+                    $"See if you can modify {wordContents}. Select {wordContents} from the list of words. You must use ALL the letters in {wordContents} plus at least ONE letter from the rack.";
             else if (player.numChangedWords == 1 && player.currentWord.GetPreviousDisplayContents().Length > 0)
-                msg = "Congratulations! You turned " + player.currentWord.GetPreviousDisplayContents() + " into " +
-                      wordContents +
-                      ". And you scored " +
-                      wordScore + " points.\n\n Well done!";
+                msg =
+                    $"Congratulations! You turned {player.currentWord.GetPreviousDisplayContents()} into {wordContents}. And you scored {wordScore} points.\n\n Well done!";
         }
 
         if (wordScore > 10 && msg.Equals("")) {
@@ -91,8 +89,7 @@ public class ToastMaster : MonoBehaviour {
             msg = ComplimentHandler.instance.GetRandomCompliment();
         }
 
-        print("~ScoreManager.ShowToastMessage msg " + msg + "\n");
-
+        print("~ScoreManager.ShowToastMessage msg {msg}\n");
         if (!msg.Equals("")) Toast.Show(msg, toastTime, toastColor, GameHelper.GetToastPosition());
     }
 }

@@ -62,13 +62,13 @@ public class Settings : MonoBehaviour {
 
     public static string GetUserName() {
         var userName = PlayerPrefs.GetString(MyPrefs.PREFS_RT_USER_NAME, MyPrefs.DEFAULT_USER_NAME);
-        print("~Settings.GetUserName " + userName + " \n");
+        // print("~Settings.GetUserName " + userName + " \n");
         return userName;
     }
 
     public static int GetBotLevel() {
-        print("~Settings.GetBotLevel" + PlayerPrefs.GetInt(MyPrefs.PREFS_RT_BOT_LEVEL, MyPrefs.DEFAULT_BOT_LEVEL) +
-              " \n");
+        // print("~Settings.GetBotLevel" + PlayerPrefs.GetInt(MyPrefs.PREFS_RT_BOT_LEVEL, MyPrefs.DEFAULT_BOT_LEVEL) +
+        //       " \n");
         return PlayerPrefs.GetInt(MyPrefs.PREFS_RT_BOT_LEVEL, MyPrefs.DEFAULT_BOT_LEVEL);
     }
 
@@ -76,7 +76,7 @@ public class Settings : MonoBehaviour {
     public static bool GetIsSound() {
         var retVal = PlayerPrefs.GetString(MyPrefs.PREFS_RT_IS_SOUND, MyPrefs.DEFAULT_IS_SOUND).ToUpper()
             .Equals("TRUE");
-        print("~Settings.GetIsSound " + retVal + " \n");
+        // print("~Settings.GetIsSound " + retVal + " \n");
         return retVal;
     }
 
@@ -84,7 +84,7 @@ public class Settings : MonoBehaviour {
     public static bool GetIsTwoPlayer() {
         var retVal = PlayerPrefs.GetString(MyPrefs.PREFS_RT_IS_TWOPLAYER, MyPrefs.DEFAULT_IS_TWOPLAYER).ToUpper()
             .Equals("TRUE");
-        print("~Settings.GetIsTwoPlayer " + retVal + " \n");
+        //print("~Settings.GetIsTwoPlayer " + retVal + " \n");
         return retVal;
     }
 
@@ -92,7 +92,7 @@ public class Settings : MonoBehaviour {
         var val = toggle.isOn;
         PlayerPrefs.SetString(MyPrefs.PREFS_RT_IS_HUMANPLAYER, val.ToString());
         botLevelDropdown.interactable = GetIsTwoPlayer() && !GetIsHumanPlayer();
-        print("~MyPrefs.HumanPlayerToggleValueChanged " + val + " \n");
+        //print("~MyPrefs.HumanPlayerToggleValueChanged " + val + " \n");
     }
 
     public static bool GetIsHumanPlayer() {

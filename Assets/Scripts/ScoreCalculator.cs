@@ -22,46 +22,43 @@ public class ScoreCalculator {
 
 
     public int CalculateWordScore(string originalWord, string newWord) {
-        return CalculateWordScore(originalWord, newWord, false);
+        return CalculateWordScore(originalWord, newWord, false, false);
     }
 
-    public int CalculateWordScore(string originalWord, string newWord, bool isSteal) {
+    public int CalculateWordScore(string originalWord, string newWord, bool isSteal, bool isBot) {
         var letterScore = CalculateLetterScore(newWord);
         var multiplier = CalculateMultiplier(originalWord, newWord);
 
         var wordScore = Convert.ToInt32(multiplier * letterScore);
         if (CalculateDogBonusWord(newWord)) {
             // bcdo calling CalculateDogBonusWord 2x, fix
-            wordScore += 100;
+            wordScore = isBot ? wordScore + 100 : wordScore + 250;
             MonoBehaviour.print("~ScoreCalculator.CalculateWordScore CalculateDogBonusWord ");
         }
 
         // If entire rack is used
-        //bcdo fix 7
-        if (newWord.Length - originalWord.Length >= 7) {
-            // gameParameters.numRackLetters) {
+        if (newWord.Length - originalWord.Length >= gameParameters.numRackLetters) {
             wordScore += 100;
             MonoBehaviour.print("~ScoreCalculator.CalculateWordScore 100 bonus ");
         }
-
+        var stealScore = 0;
         if (!IsAddedSorD(originalWord, newWord)) {
-            wordScore += CalculateStealScore(originalWord, isSteal);
-            // MonoBehaviour.print("~ScoreCalculator.CalculateWordScore wordScore " + wordScore + "  letterScore " +
-            //                     letterScore + "  multiplier " + multiplier + " originalWord " + originalWord + " newWord " +
-            //                     newWord + "\n");
+            stealScore = CalculateStealScore(originalWord, isSteal);
+            wordScore += stealScore;
         }
 
+        // MonoBehaviour.print(
+        //     $"~ScoreCalculator.CalculateWordScore wordScore {wordScore} newWord {newWord} originalWord {originalWord} letterScore {letterScore}" +
+        //     $" multiplier {multiplier} isSteal {isSteal} stealScore {stealScore}\n");
         return wordScore;
     }
 
     public bool CalculateDogBonusWord(string word) {
         isDogBonusWord = false;
-        // MonoBehaviour.print("~ScoreCalculator.CalculateDogBonusWord word " + word + "\n");
         for (var i = 0; i < _dogBonusWords.Length; i++) {
             if (word.Equals(_dogBonusWords[i].ToUpper())) {
-                MonoBehaviour.print("~ScoreCalculator.CalculateDogBonusWord " + i + " _dogBonusWords[i] " +
-                                    _dogBonusWords[i] + "\n");
-
+                MonoBehaviour.print(
+                    $"~ScoreCalculator.CalculateDogBonusWord {i}  _dogBonusWords[i] {_dogBonusWords[i]}\n");
                 isDogBonusWord = true;
                 return true;
             }
@@ -82,8 +79,8 @@ public class ScoreCalculator {
                 newWordLetterScore += letterDictionary[letter.ToString()];
             }
             catch (KeyNotFoundException e) {
-                MonoBehaviour.print("~ScoreCalculator.CalculateLetterScore KeyNotFoundException letter {" + letter +
-                                    "}  newWord {" + newWord + "} \n");
+                MonoBehaviour.print(
+                    $"~ScoreCalculator.CalculateLetterScore KeyNotFoundException e {e} letter {letter}  newWord {newWord} \n");
             }
         }
 
@@ -93,17 +90,13 @@ public class ScoreCalculator {
     private double CalculateMultiplier(string originalWord, string newWord) {
         var factor = IsAddedSorD(originalWord, newWord) ? 1 : 1.5;
         // add letter for QU or LL (spanish)
-        var wordLength = newWord.Contains("#") || newWord.Contains("*")
-            ? newWord.Length + 1
-            : newWord.Length;
-
+        var wordLength = GameHelper.GetDisplayWord(newWord).Length;
         var multiplier = wordLength > 4 ? (wordLength - 1) * factor : 1;
         return multiplier;
     }
 
     private int CalculateStealScore(string originalWord, bool isSteal) {
         var stealScore = isSteal ? originalWord.Length * 10 : 0;
-        //MonoBehaviour.print($"~~~ScoreCalculator.CalculateStealScore  {stealScore} length {originalWord.Length}\n");
         return stealScore;
     }
 

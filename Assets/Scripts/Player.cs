@@ -1,16 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Player {
     private static Player DUMMY_PLAYER;
     private readonly ScoreGrid scoreGrid;
-    private readonly List<Word> words = new();
-    public int currentScore;
+    public readonly WordGrid wordGrid;
     public bool isBot;
     public string longestWord = "";
-    public string name;
-    public WordGrid wordGrid;
 
 
     public Player(string name) {
@@ -24,14 +20,17 @@ public class Player {
         Initialize();
     }
 
-    public Word currentWord { get; private set; }
-
-    public int wordScore { get; set; }
+    public int currentScore { get; private set; }
     public int highestWordScore { get; private set; }
     public string highestWordScoreWord { get; private set; }
     public int numWords { get; private set; }
     public int numChangedWords { get; private set; }
     public int numLettersUsed { get; set; }
+
+    public string name { get; }
+
+    public Word currentWord { get; private set; }
+
 
     public bool IsStolenWord() {
         return currentWord.IsStolenWord();
@@ -40,17 +39,18 @@ public class Player {
     private void Initialize() {
         if (scoreGrid == null)
             return;
-        var currentWordScore = currentWord != null ? currentWord.currentWordHistory.score : 0;
-        scoreGrid.totalScore.text = currentScore.ToString().PadRight(5) + currentWordScore;
-        scoreGrid.name.text = name;
+        var currentWordScore = 0;
+        scoreGrid.totalScore.text = "0".PadRight(5) + currentWordScore;
+        scoreGrid.userName.text = name;
     }
 
-    public void UpdateScoreText() {
-        var currentWordScore = currentWord != null ? currentWord.currentWordHistory.score : 0;
+    public void UpdateScoreGrid() {
+        var currentWordScore = currentWord != null ? currentWord.score : 0;
+        MonoBehaviour.print($"~Player.UpdateScoreText currentScore {currentScore} currentWord {currentWord}\n");
         scoreGrid.totalScore.text = currentScore.ToString().PadRight(5) + currentWordScore;
     }
 
-    public void Activate(bool isActive) {
+    public void HighlightScoreGrid(bool isActive) {
         if (isActive)
             scoreGrid.DisplayActiveTurn();
         else scoreGrid.DisplayInactiveTurn();
@@ -58,31 +58,31 @@ public class Player {
 
     public void AddNewWord(Word word) {
         currentWord = word;
-        words.Add(word);
-        UpdateHighScores(word);
+        UpdateScores(word);
     }
 
     public void UpdateExistingWord(Word word, string content, int score) {
         currentWord = word;
-        word.CreateWord(content, this, score);
-        UpdateHighScores(word);
+        word.UpdateContents(content, this);
+        UpdateScores(word);
     }
 
 
-    private void UpdateHighScores(Word word) {
-        wordScore += word.currentWordHistory.score;
+    private void UpdateScores(Word word) {
+        currentScore += currentWord != null ? currentWord.score : 0;
+
         numWords++;
         numLettersUsed += word.GetDisplayContents().Length - word.GetPreviousDisplayContents().Length;
-        if (word.currentWordHistory.score > highestWordScore) {
-            highestWordScore = word.currentWordHistory.score;
+        if (word.score > highestWordScore) {
+            highestWordScore = word.score;
             highestWordScoreWord = word.GetDisplayContents();
         }
 
         if (word.GetDisplayContents().Length > longestWord.Length) longestWord = word.GetDisplayContents();
 
-        if (word.GetNumModified() > 1) numChangedWords++;
+        if (word.numModified > 1) numChangedWords++;
 
-        MonoBehaviour.print("~Player.UpdateScore " + currentScore + " wordScore " + wordScore + "\n");
+        MonoBehaviour.print("~Player.UpdateScore " + currentScore + "\n");
     }
 
     public void UpdateScoreForReplaceRack(int points) {
@@ -93,6 +93,6 @@ public class Player {
     }
 
     public override string ToString() {
-        return $"CurrentScore: {currentScore}, IsBot: {isBot}, Name: {name}, wordScore: {wordScore}";
+        return $"CurrentScore: {currentScore}, IsBot: {isBot}, Name: {name}";
     }
 }

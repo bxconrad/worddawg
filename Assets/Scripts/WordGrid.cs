@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class WordGrid : MonoBehaviour {
     [SerializeField] private GameObject displayButtonPrefab;
     [SerializeField] private Image viewPortImage;
+    [SerializeField] private CanvasGroup canvasGroup;
     public DisplayButton selectedButton;
     private UpdateBoardAbstract updateBoard;
 
@@ -73,7 +74,7 @@ public class WordGrid : MonoBehaviour {
     private void UpdateExistingWord(Word wordObject) {
         print("~WordGrid.UpdateExistingWord oWord " + wordObject + "\n");
         DeselectButton();
-        var displayButton = FindMatchingButton(wordObject);
+        var displayButton = FindDisplayButtonForWordObjectById(wordObject);
         if (displayButton != null) {
             displayButton.SetWord(wordObject);
             displayButton.GetComponentInChildren<Button>().onClick.RemoveAllListeners();
@@ -88,31 +89,23 @@ public class WordGrid : MonoBehaviour {
         }
     }
 
-    public DisplayButton FindMatchingButton(Word wordObject) {
-        print("~WordGrid.FindMatchingButton " + wordObject + "\n");
-        var displayButtons = GetComponentsInChildren<DisplayButton>(); //go up to parent and then from hier?
-
-        for (var i = 0; i < displayButtons.Length; i++) {
-            var displayButton = displayButtons[i];
-            // Find the displayButton that was originally clicked to create a new word
-            if (wordObject.Equals(displayButton.GetWord())) {
-                // Update to have the new word 
-                print("~WordGrid.FindMatchingButton found " + displayButton + " i: " + i + "\n");
-                return displayButton;
-            }
-        }
-
-        print("~WordGrid.FindMatchingButton ***NOT*** found " + wordObject + "\n");
-        return null;
-    }
 
     public void SetInteractable(bool isInteractable) {
         //print("~WordGrid.SetInteractable " + isInteractable + "\n");
-        var displayButtons = GetComponentsInChildren<DisplayButton>();
-        foreach (var displayButton in displayButtons) {
-            displayButton.SetInteractable(isInteractable);
+        if (!isInteractable) {
+            canvasGroup.alpha = (float).5;
+            canvasGroup.interactable = false;
+        }
+        else {
+            canvasGroup.alpha = 1;
+            canvasGroup.interactable = true;
         }
     }
+    //     var displayButtons = GetComponentsInChildren<DisplayButton>();
+    //     foreach (var displayButton in displayButtons) {
+    //         displayButton.SetInteractable(isInteractable);
+    //     }
+    // }
 
 
     public List<Word> FindWordObjects() {
@@ -130,7 +123,7 @@ public class WordGrid : MonoBehaviour {
         return words;
     }
 
-    public DisplayButton FindDisplayButtonForWordObject(Word word) {
+    public DisplayButton FindDisplayButtonForWordObjectByEquals(Word word) {
         var displayButtons = GetComponentsInChildren<DisplayButton>();
         foreach (var displayButton in displayButtons) {
             if (displayButton.GetWord().Equals(word)) {
@@ -144,8 +137,43 @@ public class WordGrid : MonoBehaviour {
         return null;
     }
 
+    // public DisplayButton FindMatchingButtonByEquals(Word wordObject) {
+    //     print("~WordGrid.FindMatchingButton " + wordObject + "\n");
+    //     var displayButtons = GetComponentsInChildren<DisplayButton>(); //go up to parent and then from hier?
+    //
+    //     for (var i = 0; i < displayButtons.Length; i++) {
+    //         var displayButton = displayButtons[i];
+    //         // Find the displayButton that was originally clicked to create a new word
+    //         if (wordObject.Equals(displayButton.GetWord())) {
+    //             // Update to have the new word 
+    //             print("~WordGrid.FindMatchingButton found " + displayButton + " i: " + i + "\n");
+    //             return displayButton;
+    //         }
+    //     }
+    //
+    //     print("~WordGrid.FindMatchingButton ***NOT*** found " + wordObject + "\n");
+    //     return null;
+    // }
+
+    // bcdo change equals implementation to use createDate
+    public DisplayButton FindDisplayButtonForWordObjectById(Word word) {
+        print($"~WordGrid.FindDisplayButtonForWordObjectById {word}\n");
+        var displayButtons = GetComponentsInChildren<DisplayButton>();
+        foreach (var displayButton in displayButtons) {
+            if (displayButton.GetWord().wordId.Equals(word.wordId)) {
+                print($"~WordGrid.FindDisplayButtonForWordObjectById found! {displayButton.GetWord()} " +
+                      $"dbCreated {displayButton.GetWord().wordId}  wordId {word.wordId}\n");
+                return displayButton;
+            }
+        }
+
+        print($"~WordGrid.FindDisplayButtonForWordObjectById notFound word {word}\n");
+
+        return null;
+    }
+
     public void DestroyDisplayButtonForWordObject(Word word) {
-        var button = FindDisplayButtonForWordObject(word);
+        var button = FindDisplayButtonForWordObjectById(word);
         if (button != null) {
             Destroy(button.gameObject);
         }
@@ -164,7 +192,7 @@ public class WordGrid : MonoBehaviour {
 
     private void SelectButton(Word wordObject) {
         print("~WordGrid.SelectButton  name " + wordObject + "\n");
-        var displayButton = FindMatchingButton(wordObject);
+        var displayButton = FindDisplayButtonForWordObjectById(wordObject);
         if (displayButton != null) {
             DeselectButton();
             selectedButton = displayButton;

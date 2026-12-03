@@ -32,11 +32,17 @@ public class GameManager : MonoBehaviour {
     [SerializeField] private LogoImage logoImage;
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private TextMeshProUGUI countdownText;
-    [SerializeField] private Toggle twoPlayerToggle;
-    [SerializeField] private GameObject updateBoardGo;
+
+    [SerializeField] private CanvasGroup lobbyCanvasGroup;
     [SerializeField] private GameObject gameManagerHorizontalLayoutGo;
+    [SerializeField] private HostOrJoinController hostOrJoinController;
+    [SerializeField] private GameObject updateBoardGo;
+    [SerializeField] private UpdateBoardFactory updateBoardFactory;
+    [SerializeField] private CanvasGroup gameManagerCanvasGroup;
     public UpdateBoardAbstract updateBoard;
     private readonly List<Image> panelImages = new();
+
+    private UpdateBoardAbstract lastUpdateBoard;
 
     private string lastUpdateBoardName;
     private Type lastUpdateBoardType;
@@ -44,8 +50,6 @@ public class GameManager : MonoBehaviour {
 
     private Player player;
     private Player player2;
-
-    private string savedGameMode; // this is used
     private Type updateBoardType;
 
     /* Will run second in Start order as defined in project properties.
@@ -61,7 +65,8 @@ public class GameManager : MonoBehaviour {
 
     public void Start() {
         Toast.Dismiss();
-        gameObject.SetActive(true);
+//        gameObject.SetActive(true);
+        ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
         InactivateOtherCanvases();
         settingsWidget.SetActive(true);
         // end components
@@ -70,49 +75,92 @@ public class GameManager : MonoBehaviour {
         gameParameters.Initialize();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
         print($"~GameManager.Start ServiceLocator  -{ServiceLocator.instance}-  gameParamaters {gameParameters}\n");
     }
 
-
-    private void InactivateOtherCanvases() {
-        print("~GameManager.InactivateOtherCanvases eg{" + endGameContainer + "}\n");
-        timeScorePanel.SetActive(false); // may move to UpdateBoard
-        logoImage2.SetActive(false);
-        // set all other canvases to inactive
-        updateBoardGo.SetActive(false);
-        endGameContainer.SetActive(false);
-        prefsContainer.SetActive(false);
-        timeScorePanel.SetActive(false);
-        settingsContainer.SetActive(false);
-        //logoImage2.SetActive(false);
-        helpDisplay.Initialize();
+    private void OnEnable() {
+        print("~GameManager.OnEnable\n");
+        EventManager.Instance.OnGameStart += OnGameStartEvent;
+        EventManager.Instance.OnGameEnd += OnGameEndEvent;
     }
+
+    private void OnDisable() {
+        print("~GameManager.OnDisable\n");
+        EventManager.Instance.OnGameStart -= OnGameStartEvent;
+        EventManager.Instance.OnGameEnd -= OnGameEndEvent;
+    }
+
 
     public void Initialize() {
-        print("~GameManager.InitializeWord\n");
+        print("~GameManager.Initialize\n");
         Start();
     }
+
+    // called by a button push on the host.
+    // the event is sent to both the client and the host to run OnGameStartEvent.
+    // this only gets called on the host.
+    public void NewHostedGame() {
+        print("~GameManager.NewHostedGame \n");
+        hostOrJoinController.ClosePopupForGameStart();
+
+        EventManager.Instance.TriggerOnGameStart("hobo");
+    }
+
+    // GameManager registers to listen for OnGameStartEvent in Start()
+    //    EventManager.Instance.OnGameStart += OnGameStartEvent;
+    // NewHostedGame calls EventManager.TriggerOnGameStart
+    // It invokes event OnGameStart?.Invoke(this, EventArgs.Empty);
+    // This OnGameStartEvent is fired when the event is invoked
+    // It runs on both the host and the client for hosted games only
+    private void OnGameStartEvent(object sender, EventArgs eventArgs) {
+        print($"~GameManager.OnGameStartEvent updateBoard {updateBoard} \n");
+        gameParameters.Initialize();
+        gameParameters.gameMode = Stats.PREFS_ST_MODE_HOSTED;
+        gameParameters.numLetters = MyPrefs.DEFAULT_NUM_LETTERS_TWO_PLAYER;
+        NewGame();
+    }
+
+
+    private void NewGame() {
+        print($"~GameManager.NewGame {gameParameters}\n");
+        InactivateOtherCanvases();
+        lobbyCanvasGroup.alpha = 0;
+        //updateBoardCanvasGroup.alpha = 1;
+        UpdateTimeScorePanel(); // bcdo low, move to updateBoard
+
+        audioSource.mute = !Settings.GetIsSound();
+        //gameObject.SetActive(false);
+        ScreenFader.InactivateCanvasGroup(gameManagerCanvasGroup);
+        settingsWidget.SetActive(false);
+        updateBoard = updateBoardFactory.SelectBoardForCurrentMode(gameParameters);
+        print(
+            $"~GameManager.NewGame afterUBF  GetType {updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
+        updateBoard.NewGame();
+//        var isExistingUpdateBoard = UpdateBoardFactoryForNewGame();
+        print(
+            $"~GameManager.NewGame after updateBoard.NewGame  GetType{updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
+    }
+
 
     public void NewGameOfTheDay() {
         print("~GameManager.NewGameOfTheDay \n");
         gameParameters.Initialize();
-        savedGameMode = Stats.PREFS_ST_MODE_GOTD;
         gameParameters.gameMode = Stats.PREFS_ST_MODE_GOTD;
         gameParameters.isGameOfTheDay = true;
-        gameParameters.numLetters = gameParameters.isTwoPlayer
-            ? MyPrefs.DEFAULT_NUM_LETTERS_TWO_PLAYER
-            : MyPrefs.DEFAULT_NUM_LETTERS;
+        gameParameters.numLetters = MyPrefs.DEFAULT_NUM_LETTERS;
         gameParameters.dealerSeed = DateTime.Today.DayOfYear;
+
         NewGame();
     }
+
 
     public void NewUntimedGame() {
         print("~GameManager.NewUntimedGame \n");
         gameParameters.Initialize();
-        savedGameMode = Stats.PREFS_ST_MODE_UNTIMED_50;
         gameParameters.gameMode = Stats.PREFS_ST_MODE_UNTIMED_50;
         gameParameters.isTimed = false;
-        gameParameters.numLetters = gameParameters.isTwoPlayer
+        gameParameters.numLetters = gameParameters.isBot
             ? MyPrefs.DEFAULT_NUM_LETTERS_TWO_PLAYER
             : MyPrefs.DEFAULT_NUM_LETTERS;
         NewGame();
@@ -121,7 +169,6 @@ public class GameManager : MonoBehaviour {
     public void NewTimedGame() {
         print("~GameManager.NewTimedGame \n");
         gameParameters.Initialize();
-        savedGameMode = Stats.PREFS_ST_MODE_TIMED_4;
         gameParameters.gameMode = Stats.PREFS_ST_MODE_TIMED_4;
         gameParameters.isTimed = true;
         gameParameters.numSeconds = MyPrefs.DEFAULT_DURATION * 60;
@@ -130,26 +177,42 @@ public class GameManager : MonoBehaviour {
         NewGame();
     }
 
+    public void NewCustomGamePlay() {
+        print("~GameManager.NewCustomGamePlay \n");
+        prefsContainer.SetActive(false);
+        ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
+//        gameObject.SetActive(true);
+        InitializeCustomGameParameters();
+        NewGame();
+    }
+
+
     public void NewCustomGamePrefs() {
         print("~GameManager.NewCustomGamePrefs \n");
         Toast.Dismiss();
         prefsContainer.SetActive(true);
-        gameObject.SetActive(false);
+        ScreenFader.InactivateCanvasGroup(gameManagerCanvasGroup);
+    }
+
+    public void NewBotGame(int level) {
+        print($"~GameManager.NewBotGame {level} \n");
+        gameParameters.Initialize();
+        gameParameters.isBot = true;
+        gameParameters.gameMode = Stats.PREFS_ST_MODE_UNTIMED_50;
+        gameParameters.numLetters = MyPrefs.DEFAULT_NUM_LETTERS_TWO_PLAYER;
+        gameParameters.isTimed = false;
+        gameParameters.botLevel = level;
+        NewGame();
     }
 
 
     private void InitializeCustomGameParameters() {
-        print("~GameManager.InitializeCustomGameParameters  isSound {" + Settings.GetIsSound() + "} \n");
+        print($"~GameManager.InitializeCustomGameParameters  isSound {Settings.GetIsSound()} \n");
         gameParameters.Initialize();
         gameParameters.gameMode = Stats.PREFS_ST_MODE_CUSTOM;
         gameParameters.isTimed = MyPrefs.GetIsTimer();
         gameParameters.isGameOfTheDay = MyPrefs.GetIsGOTD();
-        if (gameParameters.isGameOfTheDay) {
-            gameParameters.dealerSeed = DateTime.Today.DayOfYear;
-        }
-        else {
-            gameParameters.dealerSeed = MyPrefs.GetDealerSeed();
-        }
+        gameParameters.dealerSeed = gameParameters.isGameOfTheDay ? DateTime.Today.DayOfYear : MyPrefs.GetDealerSeed();
 
         gameParameters.numSeconds = MyPrefs.GetDuration();
         gameParameters.numLetters = MyPrefs.GetNumLetters();
@@ -157,24 +220,16 @@ public class GameManager : MonoBehaviour {
         gameParameters.language = MyPrefs.GetLanguage();
         gameParameters.isHumanOpponent = MyPrefs.GetIsHumanPlayer();
         gameParameters.botLevel = MyPrefs.GetBotLevel();
-        gameParameters.isTwoPlayer = MyPrefs.GetIsTwoPlayer();
+        gameParameters.isBot = MyPrefs.GetIsBot();
         if (gameParameters.language == null) {
             gameParameters.language = MyPrefs.PREFS_LANG_EN; //? it happens
-            print("~GameManager.InitializeCustomGameParameters ?? lanuage null set to EN " + gameParameters.language +
-                  " \n");
+            print(
+                $"~GameManager.InitializeCustomGameParameters ?? language null set to EN {gameParameters.language}\n");
         }
 
-        print("~GameManager.InitializeCustomGameParameters gameParameters " + gameParameters + " \n");
+        print($"~GameManager.InitializeCustomGameParameters gameParameters {gameParameters}\n");
     }
 
-    public void NewCustomGamePlay() {
-        print("~GameManager.NewCustomGamePlay \n");
-        prefsContainer.SetActive(false);
-        gameObject.SetActive(true);
-        savedGameMode = Stats.PREFS_ST_MODE_CUSTOM;
-        InitializeCustomGameParameters();
-        NewGame();
-    }
 
     public void OpenSettings() {
         print("~GameManager.OpenSettings \n");
@@ -182,6 +237,12 @@ public class GameManager : MonoBehaviour {
         InactivateOtherCanvases();
         settingsContainer.SetActive(!isGameManagerActive);
         gameObject.SetActive(isGameManagerActive);
+        if (gameManagerCanvasGroup.alpha > 0) {
+            ScreenFader.InactivateCanvasGroup(gameManagerCanvasGroup);
+        }
+        else {
+            ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
+        }
     }
 
     public void RepeatGame() {
@@ -195,56 +256,16 @@ public class GameManager : MonoBehaviour {
         else if (Stats.PREFS_ST_MODE_UNTIMED_50.Equals(gameParameters.gameMode))
             NewUntimedGame();
         else
-            print("~GameManager.RepeatGame Unknown gameMode " + gameParameters.gameMode);
+            print($"~GameManager.RepeatGame Unknown gameMode {gameParameters.gameMode}");
     }
 
-    private void NewGame() {
-        print("~GameManager.NewGame " + gameParameters + "\n");
-        InactivateOtherCanvases();
-        betterRack.Initialize(); //bcdo should not be here but removal causes error in Diealer.Initialize??
-        UpdateTimeScorePanel();
-
-        audioSource.mute = !Settings.GetIsSound();
-        GameHelper.LANGUAGE = gameParameters.language;
-        updateBoardGo.SetActive(true);
-        gameObject.SetActive(false);
-        settingsWidget.SetActive(false);
-        InitializeUpdateBoardForNewGame();
-        updateBoard.NewGame();
-        print($"~GameManager.NewGame done updateBoard {updateBoard} \n");
-    }
-
-    private void InitializeUpdateBoardForNewGame() {
-        if (gameParameters.isTwoPlayer) {
-            if (gameParameters.isHumanOpponent) {
-                updateBoardType = typeof(UpdateBoardHuman);
-            }
-            else {
-                updateBoardType = typeof(UpdateBoardBot);
-            }
-        }
-        else {
-            updateBoardType = typeof(UpdateBoardSolo);
-        }
-
-        if (updateBoardType != lastUpdateBoardType) {
-            lastUpdateBoardType = updateBoardType;
-            updateBoard = updateBoardGo.AddComponent(updateBoardType) as UpdateBoardAbstract;
-            ServiceLocator.instance.updateBoard = updateBoard;
-            print($"~GameManager.InitializeUpdateBoardForNewGame type {updateBoardType} \n");
-            updateBoard.InitializeVariables();
-        }
-        else {
-            print($"~GameManager.InitializeUpdateBoardForNewGame same type {updateBoardType} \n");
-        }
-    }
 
     private void UpdateTimeScorePanel() {
         countdownTimer.enabled = false;
         //bcdo move to updateBoard?
-        timeScorePanel.SetActive(!gameParameters.isTwoPlayer);
+        timeScorePanel.SetActive(!gameParameters.isBot);
         if (gameParameters.isTimed) {
-            print("~GameManager.NewGame isTimed " + gameParameters.isTimed + "\n");
+            print($"~GameManager.NewGame isTimed {gameParameters.isTimed}\n");
             countdownTimer.Initialize();
             countdownTimer.Startx();
             countdownTimer.gameObject.SetActive(true);
@@ -267,6 +288,9 @@ public class GameManager : MonoBehaviour {
         await Task.WhenAll(tasks);
     }
 
+    private void OnGameEndEvent(object sender, EventArgs eventArgs) {
+        EndGame();
+    }
 
     public async Task EndGame() {
         print("~GameManager.EndGame\n");
@@ -279,7 +303,7 @@ public class GameManager : MonoBehaviour {
 
         endGameContainer.SetActive(true);
         var players = updateBoard.GetPlayers();
-        if (gameParameters.isTwoPlayer) {
+        if (gameParameters.isBot) {
             stats.gameObject.SetActive(false);
             statsTwoPlayer.gameObject.SetActive(true);
             logoImage2.SetActive(true);
@@ -295,7 +319,7 @@ public class GameManager : MonoBehaviour {
     }
 
     public void ExitApplication() {
-        Debug.Log("GameManager.ExitApplication");
+        Debug.Log("~GameManager.ExitApplication");
         // UpdateColors();
         Application.Quit();
     }
@@ -303,4 +327,115 @@ public class GameManager : MonoBehaviour {
     public void OpenHowToPlayVideo() {
         Application.OpenURL("https://sites.google.com/view/worddawg/howtoplayvideo");
     }
+
+//bcdo move to canvasManager
+    private void InactivateOtherCanvases() {
+        print($"~GameManager.InactivateOtherCanvases eg {endGameContainer}\n");
+        timeScorePanel.SetActive(false); // may move to UpdateBoard
+        logoImage2.SetActive(false);
+        // set all other canvases to inactive
+        ServiceLocator.instance.updateBoardCanvasGroup.alpha = 0;
+        endGameContainer.SetActive(false);
+        prefsContainer.SetActive(false);
+        timeScorePanel.SetActive(false);
+        settingsContainer.SetActive(false);
+        helpDisplay.Initialize();
+    }
 }
+
+// private bool UpdateBoardFactoryForNewGame() {
+//     print($"~GameManager.UpdateBoardFactoryForNewGame ub {updateBoard} gp {gameParameters.gameMode}\n");
+//
+//     if (updateBoard != null) {
+//         updateBoard.enabled = false;
+//         Destroy(updateBoard);
+//         updateBoard = null;
+//     }
+//
+//     Type nextBoardType;
+//     if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
+//         nextBoardType = typeof(UpdateBoardHosted);
+//     }
+//     else if (gameParameters.isBot) {
+//         nextBoardType = typeof(UpdateBoardBot);
+//     }
+//     else {
+//         nextBoardType = typeof(UpdateBoardSolo);
+//     }
+//
+//     updateBoard = updateBoardGo.AddComponent(nextBoardType) as UpdateBoardAbstract;
+//     print($"~GameManager.UpdateBoardFactoryForNewGame ub {updateBoard} nb {nextBoardType}\n");
+//     ServiceLocator.instance.updateBoard = updateBoard;
+//
+//     if (updateBoard != null) {
+//         updateBoard.NewGame();
+//     }
+//     return true;
+// }
+//
+// private bool xxUpdateBoardFactoryForNewGame() {
+//     print($"~GameManager.UpdateBoardFactoryForNewGame {gameParameters.gameMode}\n");
+//
+//     Type nextBoardType;
+//     if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
+//         nextBoardType = typeof(UpdateBoardHosted);
+//     }
+//     else if (gameParameters.isBot) {
+//         nextBoardType = typeof(UpdateBoardBot);
+//     }
+//     else {
+//         nextBoardType = typeof(UpdateBoardSolo);
+//     }
+//
+//     // If we create a new updateBoard, it will run NewGame on Awake; if not, call from here.
+//     if (nextBoardType != lastUpdateBoardType) {
+//         if (updateBoard != null) {
+//             print($"~GameManager.UpdateBoardFactoryForNewGame destroying previous {updateBoard.GetType().Name}\n");
+//             Destroy(updateBoard);
+//             updateBoard = null;
+//         }
+//
+//         lastUpdateBoardType = nextBoardType;
+//         updateBoard = updateBoardGo.AddComponent(nextBoardType) as UpdateBoardAbstract;
+//         ServiceLocator.instance.updateBoard = updateBoard;
+//
+//         print($"~GameManager.UpdateBoardFactoryForNewGame new type {nextBoardType} \n");
+//         return false;
+//     }
+//
+//     updateBoard.NewGame();
+//     print($"~GameManager.UpdateBoardFactoryForNewGame same type {nextBoardType} \n");
+//     return true;
+// }
+//
+// private bool xUpdateBoardFactoryForNewGame() {
+//     print($"~GameManager.UpdateBoardFactoryForNewGame {gameParameters.gameMode}\n");
+//     if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
+//         updateBoardType = typeof(UpdateBoardHosted);
+//     }
+//     else if (gameParameters.isBot) {
+//         updateBoardType = typeof(UpdateBoardBot);
+//     }
+//     else {
+//         updateBoardType = typeof(UpdateBoardSolo);
+//     }
+//
+//     // If we create a new updateBoard, it will run NewGame on Awake, If not call from here.
+//     if (updateBoardType != lastUpdateBoardType) {
+//         // creating new updateBoard
+//         lastUpdateBoardType = updateBoardType;
+//         updateBoard = updateBoardGo.AddComponent(updateBoardType) as UpdateBoardAbstract;
+//         // if (lastUpdateBoardType != null) {
+//         //     print($"~GameManager.UpdateBoardFactoryForNewGame  lastUpdateBoard {lastUpdateBoard}\n");
+//         //     lastUpdateBoard.enabled = false;
+//         //     lastUpdateBoard = null;
+//         // }
+//         // lastUpdateBoard = updateBoard;
+//         ServiceLocator.instance.updateBoard = updateBoard;
+//         print($"~GameManager.UpdateBoardFactoryForNewGame new type {updateBoardType} \n");
+//         return false;
+//     }
+//     updateBoard.NewGame();
+//     print($"~GameManager.UpdateBoardFactoryForNewGame same type {updateBoardType} \n");
+//     return true;
+// }

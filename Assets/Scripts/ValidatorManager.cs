@@ -7,7 +7,7 @@ public class ValidatorManager {
     public string ValidateInputWord(SelectedWord selectedWord, BetterRack betterRack, string inputWord) {
         MonoBehaviour.print($"~ValidatorManager.ValidateInputWord {inputWord}\n");
         //return "TRUE";
-        var displayWord = inputWord.Replace("#", "QU").Replace("*", "LL");
+        var displayWord = GameHelper.GetDisplayWord(inputWord);
         // add 1  to length for Q or LL (spanish)
         var wordLength = displayWord.Length;
 
@@ -53,20 +53,17 @@ public class ValidatorManager {
 // if not, return the first letter that was not used. If so, return blank.
     private char IsLettersContained(string inputWordString, string selectedWordString, string letterRackWord) {
         MonoBehaviour.print(
-            "~ValidatorManager.IsLettersContained sel {selectedWordString} letterRackWord {letterRackWord}");
+            $"~ValidatorManager.IsLettersContained sel {selectedWordString} letterRackWord {letterRackWord}");
         foreach (var letter in inputWordString) {
-            // MonoBehaviour.print("~IsLettersContained {letter);
             var index = selectedWordString.IndexOf(letter);
             if (index >= 0) {
                 selectedWordString = selectedWordString.Remove(index, 1);
-                // MonoBehaviour.print("~ValidatorManager.IsLettersContained {index} selectedWordString {selectedWordString);
                 continue;
             }
 
             index = letterRackWord.IndexOf(letter);
             if (index >= 0) {
                 letterRackWord = letterRackWord.Remove(index, 1);
-                // MonoBehaviour.print("~ValidatorManager.IsLettersContained {index} letterRackWord {letterRackWord);
                 continue;
             }
 
@@ -77,9 +74,7 @@ public class ValidatorManager {
     }
 
     private bool IsInDictionary(string word) {
-        //MonoBehaviour.print($"~ValidatorManager.IsInDictionary word {word{\n");
         var retVal = trieDictionary.IsValidWord(word);
-
         MonoBehaviour.print($"~ValidatorManager.IsInDictionary {retVal}   word {word}\n");
         return retVal;
     }

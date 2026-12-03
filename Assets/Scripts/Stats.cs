@@ -11,6 +11,7 @@ public class Stats : MonoBehaviour {
     private static readonly string PREFS_ST_BEST_WORD = "ST_BEST_WORD";
     private static readonly string PREFS_ST_BEST_WORD_SCORE = "ST_BEST_WORD_SCORE";
     public static readonly string PREFS_ST_MODE_GOTD = "Game Of The Day";
+    public static readonly string PREFS_ST_MODE_HOSTED = "Hosted Game";
     public static readonly string PREFS_ST_MODE_UNTIMED_50 = "Untimed, 50 Letters";
     public static readonly string PREFS_ST_MODE_TIMED_4 = "Timed, 4 Minutes";
     public static readonly string PREFS_ST_MODE_CUSTOM = "Custom";

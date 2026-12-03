@@ -1,7 +1,10 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class InputWord : MonoBehaviour, IPointerClickHandler, IDragHandler, IEndDragHandler {
+    [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private Image image;
     private float firstPos;
     private bool isFirstDrag = true;
     private UpdateBoardAbstract updateBoard;
@@ -61,9 +64,13 @@ public class InputWord : MonoBehaviour, IPointerClickHandler, IDragHandler, IEnd
     }
 
     public void SetInteractable(bool isInteractable) {
-        //print("~BetterRack.InitializeTiles word {" + word + "} #tiles " + tiles.Length + "\n");
-        foreach (var tile in tiles) {
-            tile.SetInteractable(isInteractable);
+        if (!isInteractable) {
+            image.color = Color.gray7;
+            canvasGroup.interactable = false;
+        }
+        else {
+            image.color = Color.white;
+            canvasGroup.interactable = true;
         }
     }
 

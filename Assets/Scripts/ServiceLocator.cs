@@ -25,6 +25,8 @@ public class ServiceLocator : MonoBehaviour {
     [SerializeField] public GameObject timeScorePanel;
     [SerializeField] public UpdateBoardButtonHandler replaceRackButton;
     [SerializeField] public DictionaryManager dictionaryManager;
+    [SerializeField] public CanvasGroup headerPanelCanvasGroup;
+    [SerializeField] public CanvasGroup updateBoardCanvasGroup;
     public UpdateBoardAbstract updateBoard;
 
     private void Awake() {
