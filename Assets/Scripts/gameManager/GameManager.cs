@@ -65,7 +65,7 @@ public class GameManager : MonoBehaviour {
 
     public void Start() {
         Toast.Dismiss();
-        ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
+        CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
         InactivateOtherCanvases();
         settingsWidget.SetActive(true);
         // end components
@@ -133,7 +133,7 @@ public class GameManager : MonoBehaviour {
         UpdateTimeScorePanel(); // bcdo low, move to updateBoard
 
         audioSource.mute = !Settings.GetIsSound();
-        ScreenFader.InactivateCanvasGroup(gameManagerCanvasGroup);
+        CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
         settingsWidget.SetActive(false);
         updateBoard = updateBoardFactory.SelectBoardForCurrentMode(gameParameters);
         print(
@@ -181,7 +181,7 @@ public class GameManager : MonoBehaviour {
     public void NewCustomGamePlay() {
         print("~GameManager.NewCustomGamePlay \n");
         prefsContainer.SetActive(false);
-        ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
+        CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
         InitializeCustomGameParameters();
         NewGame();
     }
@@ -191,7 +191,7 @@ public class GameManager : MonoBehaviour {
         print("~GameManager.NewCustomGamePrefs \n");
         Toast.Dismiss();
         prefsContainer.SetActive(true);
-        ScreenFader.InactivateCanvasGroup(gameManagerCanvasGroup);
+        CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
     }
 
     public void NewBotGame(int level) {
@@ -238,10 +238,10 @@ public class GameManager : MonoBehaviour {
         settingsContainer.SetActive(!isGameManagerActive);
         gameObject.SetActive(isGameManagerActive);
         if (gameManagerCanvasGroup.alpha > 0) {
-            ScreenFader.InactivateCanvasGroup(gameManagerCanvasGroup);
+            CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
         }
         else {
-            ScreenFader.ActivateCanvasGroup(gameManagerCanvasGroup);
+            CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
         }
     }
 
