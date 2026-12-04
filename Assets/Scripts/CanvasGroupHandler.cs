@@ -1,10 +1,9 @@
 ﻿using System.Collections;
 using UnityEngine;
 
-public class ScreenFader : MonoBehaviour {
-    public static ScreenFader instance;
+public class CanvasGroupHandler : MonoBehaviour {
+    public static CanvasGroupHandler instance;
 
-    //[SerializeField] private CanvasGroup _canvasGroup;
     private readonly float _fadeDuration = 2.5f;
     private Coroutine _fadeRoutine;
 

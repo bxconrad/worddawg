@@ -20,6 +20,7 @@ dalmatian
 dane
 dawg
 dingo
+django
 doberman
 dog
 doghouse
@@ -89,6 +90,7 @@ whippet
 wiener
 withers
 wolfhound
+woody
 woof
 yap
 yoko

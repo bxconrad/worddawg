@@ -33,6 +33,7 @@ public class DictionaryManager : MonoBehaviour {
         print($"~DictionaryManager.BuildDictionaryTrie {dictionaryName}\n");
         var dictionaryTrie = new TrieDictionary();
         var textFile1 = Resources.Load(dictionaryName) as TextAsset;
+        //bcdo append dogwords dictionary so all dogwords are valid
         var words = textFile1.text.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries);
         print($"~DictionaryManager.BuildDictionaryTrie {dictionaryName} # {words.Length}\n");
         dictionaryTrie.LoadDictionary(words);

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -12,9 +13,9 @@ public class Dealer : MonoBehaviour {
     [SerializeField] private GameParameters gameParameters;
     [SerializeField] private AudioSource audioSource;
     private readonly List<string> letters = new();
-    private Random aRandom;
     private int consMax;
     private string currentRackLetters;
+    private Random dealerSeed;
     private AudioClip howl;
     private int lengthForDuplicates;
     private int numLettersDealt;
@@ -82,11 +83,10 @@ public class Dealer : MonoBehaviour {
 
     private void Shuffle<T>(IList<T> list) {
         var n = list.Count;
-        aRandom = GetRandom();
-        //bcdo print($"~Dealer.Shuffle randomSeed  [{gameParameters.dealerSeed}] aRandom {aRandom}\n");
+        dealerSeed = GetRandom();
         while (n > 1) {
             n--;
-            var k = aRandom.Next(n + 1);
+            var k = dealerSeed.Next(n + 1);
             (list[k], list[n]) = (list[n], list[k]);
         }
     }
@@ -300,7 +300,10 @@ public class Dealer : MonoBehaviour {
     }
 
     private Random GetRandom() {
-        return gameParameters.dealerSeed == 0 ? new Random() : new Random(gameParameters.dealerSeed);
+        var randomSeed = gameParameters.dealerSeed == 0 ? (int)DateTime.Now.Ticks : gameParameters.dealerSeed;
+        print($"~Dealer.GetRandom randomSeed {randomSeed}  gp.dealerSeed {gameParameters.dealerSeed}\n");
+
+        return new Random(randomSeed);
     }
 
 
