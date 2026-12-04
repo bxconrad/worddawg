@@ -29,7 +29,7 @@ public class StandardPopup : MonoBehaviour {
         }
 
         if (canvasGroup != null) {
-            ScreenFader.ActivateCanvasGroup(canvasGroup);
+            CanvasGroupHandler.ActivateCanvasGroup(canvasGroup);
         }
     }
 
@@ -37,7 +37,7 @@ public class StandardPopup : MonoBehaviour {
     public void HidePopup() {
         print("~StandardPopup.HidePopup\n");
         if (canvasGroup != null) {
-            ScreenFader.InactivateCanvasGroup(canvasGroup);
+            CanvasGroupHandler.InactivateCanvasGroup(canvasGroup);
         }
     }
 }
