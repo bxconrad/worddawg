@@ -2,18 +2,6 @@
 using Random = UnityEngine.Random;
 
 public class UpdateBoardHosted : UpdateBoardTwo {
-    private bool isRepeat;
-
-    protected void Start() {
-        print("~UpdateBoardHosted.Start");
-        // initializeVariables no longer runs in base.start, it gets called on NewGame()
-        // but since hosted doesn't call NewGame to start we call it here.. for now
-        isRepeat = true;
-        InitializeVariables();
-
-        TriggerClientStarted();
-    }
-
     protected override void OnEnable() {
         base.OnEnable();
         print($"UpdateBoardHosted.OnEnable  {GetType()}");
@@ -32,32 +20,31 @@ public class UpdateBoardHosted : UpdateBoardTwo {
         if (EventManager.Instance.IsServer) return;
         // when client is ready, notify the server 
         var userName = gameParameters.userName + "-CLIENT";
-        print($"UpdateBoardHosted.Start call TriggerOnClientStartedRpc {userName}");
+        print($"~*~UpdateBoardHosted.Start call TriggerOnClientStartedRpc {userName}");
         EventManager.Instance.TriggerOnClientStartedRpc(userName);
     }
 
     // override NewGame so it doesn't do anything. We will call base.NewGame when client and server are started
     public override void NewGame() {
-        print("~UpdateBoardHosted.NewGame do nothing  \n");
-        // if (isRepeat) {
-        //     //bcdo not good . depends on NewGame running b4 start
-        //     Start();
-        // }
+        print("~*~UpdateBoardHosted.NewGame   \n");
+        base.NewGame();
+        CanvasGroupHandler.instance.SetHiddenImmediate(serviceLocator.updateBoardCanvasGroup);
+        TriggerClientStarted(); // only runs on client
     }
 
     // this event will be triggered on the client after the host receives the client started notification
     private void OnNotifyHostStartedEvent(object sender, EventManager.StartSetupEventArgs eventArgs) {
-        print($"~ *** UpdateBoardHosted.OnStartSetupEvent {eventArgs.userName} ");
+        print($"~*~~UpdateBoardHosted.OnStartSetupEvent {eventArgs.userName} ");
         opponentName = eventArgs.userName;
-        base.NewGame();
+        CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
     }
 
     // this event will be sent to the host from client Start() and triggered on the host to notify that client is ready
     // it will start the game on the server, then notify back to the client to start the game on their end
     private void OnNotifyClientStartedEvent(object sender, EventManager.StartSetupEventArgs eventArgs) {
-        print($"~ *** UpdateBoardHosted.OnStartSetupEvent {eventArgs.userName} ");
+        print($"~*~~UpdateBoardHosted.OnStartSetupEvent {eventArgs.userName} ");
         opponentName = eventArgs.userName;
-        base.NewGame();
+        CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
         // notify back to the client to start after the host has started
         if (EventManager.Instance.IsHost) {
             EventManager.Instance.TriggerOnHostStartedRpc(gameParameters.userName + "-HOST");

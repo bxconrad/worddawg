@@ -128,7 +128,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         wordGrid1.UpdateGridLayoutConstraint(isTwoPlayer ? 1 : 2);
         selectedWordGo.SetActive(false);
         dummyPanel.SetActive(true);
-        ScreenFader.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
+        CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
 //        serviceLocator.updateBoardCanvasGroup.alpha = 1;
     }
 
