@@ -15,7 +15,7 @@ public class GameParameters : MonoBehaviour {
     public int dealerSeed { get; set; }
     public int botLevel { get; set; }
     public bool isBot { get; set; }
-    public bool isHumanOpponent { get; set; }
+    public bool isHosted { get; set; }
 
 
     public void Initialize() {
@@ -28,13 +28,13 @@ public class GameParameters : MonoBehaviour {
         isTimed = false;
         isGameOfTheDay = false;
         isBot = false;
-        isHumanOpponent = false;
+        isHosted = false;
 
         //gameMode = ""; don't init gameMode, need it for same game replay
     }
 
     public override string ToString() {
         return
-            $"{base.ToString()}, {nameof(dealerSeed)}: {dealerSeed}, {nameof(botLevel)}: {botLevel}, {nameof(isBot)}: {isBot},{nameof(isHumanOpponent)}: {isHumanOpponent}, {nameof(numLetters)}: {numLetters}, {nameof(numSeconds)}: {numSeconds}, {nameof(language)}: {language}, {nameof(gameMode)}: {gameMode}, {nameof(isTimed)}: {isTimed}, {nameof(isGameOfTheDay)}: {isGameOfTheDay},  {nameof(numRackLetters)}: {numRackLetters}, {nameof(minimumLetters)}: {minimumLetters}";
+            $"{base.ToString()}, {nameof(dealerSeed)}: {dealerSeed}, {nameof(botLevel)}: {botLevel}, {nameof(isBot)}: {isBot}, {nameof(numLetters)}: {numLetters}, {nameof(numSeconds)}: {numSeconds}, {nameof(language)}: {language}, {nameof(gameMode)}: {gameMode}, {nameof(isTimed)}: {isTimed}, {nameof(isGameOfTheDay)}: {isGameOfTheDay},  {nameof(numRackLetters)}: {numRackLetters}, {nameof(minimumLetters)}: {minimumLetters}";
     }
 }

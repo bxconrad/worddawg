@@ -47,7 +47,7 @@ public class UpdateBoardFactory : MonoBehaviour {
     private UpdateBoardAbstract ResolveBoard(GameParameters gameParameters) {
         print("~UpdateBoardFactory.ResolveBoard\n");
         UpdateBoardAbstract board = _soloBoard;
-        if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
+        if (gameParameters.isHosted) {
             board = _hostedBoard;
         }
         if (gameParameters.isBot) {
