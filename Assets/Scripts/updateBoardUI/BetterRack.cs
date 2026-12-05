@@ -39,7 +39,7 @@ public class BetterRack : MonoBehaviour {
         print("~BetterRack.Initialize gameParameters.numRackLetters  " + gameParameters.numRackLetters + " \n");
         var tilesx = GetComponentsInChildren<BTile>();
         foreach (var child in tilesx) {
-            //print("~WordGrid.BetterRack destroying " + child.gameObject.name + "\n");
+            print("~WordGrid.BetterRack destroying " + child.gameObject.name + "\n");
             Destroy(child.gameObject);
         }
 
@@ -56,7 +56,6 @@ public class BetterRack : MonoBehaviour {
         var newDisplayButton = Instantiate(bTilePrefab, new Vector3(0, 0, 0), Quaternion.identity);
         newDisplayButton.transform.SetParent(transform, false);
         return newDisplayButton;
-        //    print("~BetterRack.InstantiateDisplayButton " + newDisplayButton + "\n");
     }
 
 

@@ -36,7 +36,7 @@ public class WordGrid : MonoBehaviour {
         updateBoard = ServiceLocator.instance.updateBoard;
         print("~WordGrid.InitializeWord beforeDestroy \n");
         foreach (Transform child in transform) {
-            // print("~WordGrid.InitializeWord destroying " + child.gameObject.name + "\n");
+            print("~WordGrid.InitializeWord destroying " + child.gameObject.name + "\n");
             Destroy(child.gameObject);
         }
     }
@@ -101,12 +101,6 @@ public class WordGrid : MonoBehaviour {
             canvasGroup.interactable = true;
         }
     }
-    //     var displayButtons = GetComponentsInChildren<DisplayButton>();
-    //     foreach (var displayButton in displayButtons) {
-    //         displayButton.SetInteractable(isInteractable);
-    //     }
-    // }
-
 
     public List<Word> FindWordObjects() {
         //Sprint("~WordGrid.FindWordObjects\n");
@@ -137,25 +131,6 @@ public class WordGrid : MonoBehaviour {
         return null;
     }
 
-    // public DisplayButton FindMatchingButtonByEquals(Word wordObject) {
-    //     print("~WordGrid.FindMatchingButton " + wordObject + "\n");
-    //     var displayButtons = GetComponentsInChildren<DisplayButton>(); //go up to parent and then from hier?
-    //
-    //     for (var i = 0; i < displayButtons.Length; i++) {
-    //         var displayButton = displayButtons[i];
-    //         // Find the displayButton that was originally clicked to create a new word
-    //         if (wordObject.Equals(displayButton.GetWord())) {
-    //             // Update to have the new word 
-    //             print("~WordGrid.FindMatchingButton found " + displayButton + " i: " + i + "\n");
-    //             return displayButton;
-    //         }
-    //     }
-    //
-    //     print("~WordGrid.FindMatchingButton ***NOT*** found " + wordObject + "\n");
-    //     return null;
-    // }
-
-    // bcdo change equals implementation to use createDate
     public DisplayButton FindDisplayButtonForWordObjectById(Word word) {
         print($"~WordGrid.FindDisplayButtonForWordObjectById {word}\n");
         var displayButtons = GetComponentsInChildren<DisplayButton>();
