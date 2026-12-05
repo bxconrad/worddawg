@@ -64,18 +64,8 @@ public class GameManager : MonoBehaviour {
     }
 
     public void Start() {
-        Toast.Dismiss();
-        CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
-        InactivateOtherCanvases();
-        settingsWidget.SetActive(true);
-        // end components
-        countdownTimer.EndTimer();
-        toastMaster.End();
-        gameParameters.Initialize();
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
-        print($"~GameManager.Start ServiceLocator  -{ServiceLocator.instance}-  gameParamaters {gameParameters}\n");
+        Initialize();
+        print("~GameManager.Start\n");
     }
 
     private void OnEnable() {
@@ -94,7 +84,16 @@ public class GameManager : MonoBehaviour {
 
     public void Initialize() {
         print("~GameManager.Initialize\n");
-        Start();
+        Toast.Dismiss();
+        CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
+        InactivateOtherCanvases();
+        settingsWidget.SetActive(true);
+        // end components
+        countdownTimer.EndTimer();
+        toastMaster.End();
+        gameParameters.Initialize();
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     // called by a button push on the host.
@@ -122,25 +121,36 @@ public class GameManager : MonoBehaviour {
         gameParameters.gameMode = Stats.PREFS_ST_MODE_HOSTED;
         gameParameters.numLetters = MyPrefs.DEFAULT_NUM_LETTERS_TWO_PLAYER;
         gameParameters.numLetters = 20;
+        gameParameters.isHosted = true;
         NewGame();
     }
 
 
     private void NewGame() {
         print($"~GameManager.NewGame {gameParameters}\n");
-        InactivateOtherCanvases();
-        lobbyCanvasGroup.alpha = 0;
-        UpdateTimeScorePanel(); // bcdo low, move to updateBoard
-
-        audioSource.mute = !Settings.GetIsSound();
-        CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
-        settingsWidget.SetActive(false);
+        // SceneManager.LoadScene("MyWordScene");
+        EndPreviousGame();
         updateBoard = updateBoardFactory.SelectBoardForCurrentMode(gameParameters);
         print(
             $"~GameManager.NewGame afterUBF  GetType {updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
         updateBoard.NewGame();
         print(
             $"~GameManager.NewGame after updateBoard.NewGame  GetType{updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
+    }
+
+    private void EndPreviousGame() {
+        InactivateOtherCanvases();
+        StopAllCoroutines();
+        if (updateBoard != null) {
+            updateBoard.StopCoroutines();
+        }
+
+        lobbyCanvasGroup.alpha = 0;
+        UpdateTimeScorePanel(); // bcdo low, move to updateBoard
+
+        audioSource.mute = !Settings.GetIsSound();
+        CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
+        settingsWidget.SetActive(false);
     }
 
 
@@ -218,7 +228,6 @@ public class GameManager : MonoBehaviour {
         gameParameters.numLetters = MyPrefs.GetNumLetters();
         gameParameters.numRackLetters = MyPrefs.GetNumRackLetters();
         gameParameters.language = MyPrefs.GetLanguage();
-        gameParameters.isHumanOpponent = MyPrefs.GetIsHumanPlayer();
         gameParameters.botLevel = MyPrefs.GetBotLevel();
         gameParameters.isBot = MyPrefs.GetIsBot();
         if (gameParameters.language == null) {
@@ -309,7 +318,7 @@ public class GameManager : MonoBehaviour {
 
         endGameContainer.SetActive(true);
         var players = updateBoard.GetPlayers();
-        if (gameParameters.isBot || Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
+        if (gameParameters.isBot || gameParameters.isHosted) {
             stats.gameObject.SetActive(false);
             statsTwoPlayer.gameObject.SetActive(true);
             logoImage2.SetActive(true);
