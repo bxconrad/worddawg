@@ -37,6 +37,7 @@ public class BetterRack : MonoBehaviour {
 
     public void Initialize() {
         print("~BetterRack.Initialize gameParameters.numRackLetters  " + gameParameters.numRackLetters + " \n");
+        StopAllCoroutines();
         var tilesx = GetComponentsInChildren<BTile>();
         foreach (var child in tilesx) {
             print("~WordGrid.BetterRack destroying " + child.gameObject.name + "\n");

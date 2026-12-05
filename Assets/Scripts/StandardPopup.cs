@@ -12,13 +12,7 @@ public class StandardPopup : MonoBehaviour {
 
     private void Awake() {
         print("~StandardPopup.Awake\n");
-        // Automatically hide on start
-        // exitButton.onClick.AddListener(HidePopup);
         HidePopup();
-    }
-
-    private void OnDestroy() {
-        // exitButton.onClick.RemoveListener(HidePopup);
     }
 
     // Now it only takes the message argument! It uses its own CanvasGroup automatically.
@@ -39,5 +33,6 @@ public class StandardPopup : MonoBehaviour {
         if (canvasGroup != null) {
             CanvasGroupHandler.InactivateCanvasGroup(canvasGroup);
         }
+        StopAllCoroutines();
     }
 }
