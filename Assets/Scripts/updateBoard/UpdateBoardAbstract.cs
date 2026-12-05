@@ -10,7 +10,6 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     protected Player currentPlayer;
     protected int currentPlayerNumber;
     private Dealer dealer;
-    protected DictionaryManager dictionaryManager;
     private GameObject dummyPanel;
     protected GameParameters gameParameters;
     protected InputWord inputWord;
@@ -83,7 +82,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         wordGrid2 = serviceLocator.wordGrid2;
         wordGridScrollPanel2 = serviceLocator.wordGridScrollPanel2;
         scoreGrid2 = serviceLocator.scoreGrid2;
-        dictionaryManager = serviceLocator.dictionaryManager;
+        //dictionaryManager = serviceLocator.dictionaryManager;
         validatorManager = new ValidatorManager();
         scoreCalculator = new ScoreCalculator(gameParameters);
         print($"~UpdateBoardAbstract.InitializeVariables end gameParameters {gameParameters} \n");
@@ -95,7 +94,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
             $"~*UpdateBoardAbstract.NewGame gameParameters GetType {GetType()} GetEntityId  {GetEntityId()} enabled {enabled} {gameParameters}- \n");
         InitializeVariables();
         isEndGame = false;
-        NewGameBuildDictionaries();
+        //   NewGameBuildDictionaries();
         NewGameInitializePlayers();
         InitializeComponents();
         currentPlayer = players[0]; // nove to nginitplayers...may not be needed
@@ -133,17 +132,17 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     }
 
     //  need to reload dictionary at startup or when botLevel or language has changed 
-    protected virtual void NewGameBuildDictionaries() {
-        print($"~UpdateBoardAbstract.NewGameBuildDictionaries gameParameters -{gameParameters}- \n");
-        if (gameParameters.language.Equals(saveLanguage)) {
-            //  return; bcdo broke on host
-        }
-
-        saveLanguage = gameParameters.language;
-        validatorManager.trieDictionary = dictionaryManager.BuildDictionary(gameParameters);
-        scoreCalculator.dogBonusWords = dictionaryManager.BuildDictionaryDogWords();
-    }
-
+    // protected virtual void NewGameBuildDictionaries() {
+    //     print($"~UpdateBoardAbstract.NewGameBuildDictionaries gameParameters -{gameParameters}- \n");
+    //     if (gameParameters.language.Equals(saveLanguage)) {
+    //         //  return; bcdo broke on host
+    //     }
+    //
+    //     saveLanguage = gameParameters.language;
+    //     //validatorManager.trieDictionary = dictionaryManager.BuildDictionary(gameParameters);
+    //     //scoreCalculator.dogBonusWords = dictionaryManager.BuildDictionaryDogWords();
+    // }
+    //
 
     // --- Submit update logic ---
 

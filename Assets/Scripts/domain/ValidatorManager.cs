@@ -3,7 +3,6 @@ using UnityEngine;
 public class ValidatorManager {
     public TrieDictionary trieDictionary;
 
-
     public string ValidateInputWord(SelectedWord selectedWord, BetterRack betterRack, string inputWord) {
         MonoBehaviour.print($"~ValidatorManager.ValidateInputWord {inputWord}\n");
         //return "TRUE";
@@ -74,7 +73,9 @@ public class ValidatorManager {
     }
 
     private bool IsInDictionary(string word) {
-        var retVal = trieDictionary.IsValidWord(word);
+        //       var retVal =  trieDictionary.IsValidWord(word);
+        var retVal = DictionaryManager.instance.GetDictionary().IsValidWord(word);
+
         MonoBehaviour.print($"~ValidatorManager.IsInDictionary {retVal}   word {word}\n");
         return retVal;
     }

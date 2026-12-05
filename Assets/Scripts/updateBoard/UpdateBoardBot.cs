@@ -9,6 +9,8 @@ public class UpdateBoardBot : UpdateBoardTwo {
 
 
     protected override void NewGameInitializePlayers() {
+        var botDictionaryTrie = DictionaryManager.instance.GetDictionaryForBot();
+        brucesBot = BotFactory.Create(gameParameters.botLevel, botDictionaryTrie, scoreCalculator);
         opponentName = MyPrefs.BOT_NAMES[gameParameters.botLevel];
 
         base.NewGameInitializePlayers();
@@ -23,7 +25,7 @@ public class UpdateBoardBot : UpdateBoardTwo {
     }
 
     private void CallPlayerBot() {
-        print("~UpdateBoardBot.CallPlayerBot begin \n");
+        print($"~UpdateBoardBot.CallPlayerBot begin brucesBot {brucesBot}\n");
         var words = new List<Word>();
         foreach (var player in players) {
             words.AddRange(player.wordGrid.FindWordObjects());
@@ -45,25 +47,26 @@ public class UpdateBoardBot : UpdateBoardTwo {
         print($"~UpdateBoardBot.CallPlayerBot betterRack {betterRack} \n");
     }
 
-    protected override void NewGameBuildDictionaries() {
-        print("~UpdateBoardBot.NewGameBuildDictionaries\n");
-        if (saveLanguage.Equals(gameParameters.language) && saveBotLevel.Equals(gameParameters.botLevel)) {
-            //   return; //bcdo breaking 2nd time around as dictionaries are getting reset to null
-        }
-
-        base.NewGameBuildDictionaries();
-        print("~UpdateBoardBot.NewGameBuildDictionaries after base\n");
-
-        // if lang is same then botLevel is different. 
-        // for now, we can assume that english is only language with multiple dictionaries.
-        // so if language is not english , just use primary dictionary
-        //if (gameParameters.botLevel != saveBotLevel) {//bcdo breaking 2nd time around as dictionaries are getting reset to null
-        print("~UpdateBoardBot.NewGameBuildDictionaries newbotlevel\n");
-        var botDictionaryTrie = dictionaryManager.BuildDictionaryForBot(gameParameters);
-        brucesBot = BotFactory.Create(gameParameters.botLevel, botDictionaryTrie, scoreCalculator);
-        saveBotLevel = gameParameters.botLevel;
-        //  }
-    }
+    // protected void NewGameBuildDictionaries() {
+    //     print("~UpdateBoardBot.NewGameBuildDictionaries\n");
+    //     if (saveLanguage.Equals(gameParameters.language) && saveBotLevel.Equals(gameParameters.botLevel)) {
+    //         //   return; //bcdo breaking 2nd time around as dictionaries are getting reset to null
+    //     }
+    //
+    //     base.NewGameBuildDictionaries();
+    //     print("~UpdateBoardBot.NewGameBuildDictionaries after base\n");
+    //
+    //     // if lang is same then botLevel is different. 
+    //     // for now, we can assume that english is only language with multiple dictionaries.
+    //     // so if language is not english , just use primary dictionary
+    //     //if (gameParameters.botLevel != saveBotLevel) {//bcdo breaking 2nd time around as dictionaries are getting reset to null
+    //     print("~UpdateBoardBot.NewGameBuildDictionaries newbotlevel\n");
+    //     // var botDictionaryTrie = dictionaryManager.BuildDictionaryForBot(gameParameters);
+    //     var botDictionaryTrie = DictionaryManager.instance.GetDictionaryForBot();
+    //     brucesBot = BotFactory.Create(gameParameters.botLevel, botDictionaryTrie, scoreCalculator);
+    //     saveBotLevel = gameParameters.botLevel;
+    //     //  }
+    // }
 
     protected void AutomatedReplaceRack(float time) {
         print("~UpdateBoardTwo.AutomatedReplaceRack\n");
