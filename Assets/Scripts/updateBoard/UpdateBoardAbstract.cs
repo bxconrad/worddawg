@@ -57,7 +57,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     protected abstract void NextTurn();
 
     // --- new game initialization ---
-    protected void InitializeVariables() {
+    private void InitializeVariables() {
         print($"~UpdateBoardAbstract.InitializeVariables   {GetType()} {serviceLocator}\n");
         serviceLocator = ServiceLocator.instance;
         inputWord = serviceLocator.inputWord;
@@ -82,7 +82,6 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         wordGrid2 = serviceLocator.wordGrid2;
         wordGridScrollPanel2 = serviceLocator.wordGridScrollPanel2;
         scoreGrid2 = serviceLocator.scoreGrid2;
-        //dictionaryManager = serviceLocator.dictionaryManager;
         validatorManager = new ValidatorManager();
         scoreCalculator = new ScoreCalculator(gameParameters);
         print($"~UpdateBoardAbstract.InitializeVariables end gameParameters {gameParameters} \n");
@@ -94,7 +93,6 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
             $"~*UpdateBoardAbstract.NewGame gameParameters GetType {GetType()} GetEntityId  {GetEntityId()} enabled {enabled} {gameParameters}- \n");
         InitializeVariables();
         isEndGame = false;
-        //   NewGameBuildDictionaries();
         NewGameInitializePlayers();
         InitializeComponents();
         currentPlayer = players[0]; // nove to nginitplayers...may not be needed
@@ -108,9 +106,16 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         NextTurn();
     }
 
+    public void StopCoroutines() {
+        StopAllCoroutines();
+        betterRack.StopAllCoroutines();
+        transformShaker.StopAllCoroutines();
+    }
+
     private void InitializeComponents() {
         selectedWord.Initialize();
         wordGrid1.Initialize();
+        wordGrid2.Initialize();
         inputWord.Initialize();
         dealer.Initialize();
         replaceRackButton.Initialize();
@@ -128,21 +133,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         selectedWordGo.SetActive(false);
         dummyPanel.SetActive(true);
         CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
-//        serviceLocator.updateBoardCanvasGroup.alpha = 1;
     }
-
-    //  need to reload dictionary at startup or when botLevel or language has changed 
-    // protected virtual void NewGameBuildDictionaries() {
-    //     print($"~UpdateBoardAbstract.NewGameBuildDictionaries gameParameters -{gameParameters}- \n");
-    //     if (gameParameters.language.Equals(saveLanguage)) {
-    //         //  return; bcdo broke on host
-    //     }
-    //
-    //     saveLanguage = gameParameters.language;
-    //     //validatorManager.trieDictionary = dictionaryManager.BuildDictionary(gameParameters);
-    //     //scoreCalculator.dogBonusWords = dictionaryManager.BuildDictionaryDogWords();
-    // }
-    //
 
     // --- Submit update logic ---
 
