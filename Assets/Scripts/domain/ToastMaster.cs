@@ -36,7 +36,7 @@ public class ToastMaster : MonoBehaviour {
     }
 
     public void ShowToastMessage(Player player) {
-        //if (player.isBot) return;
+        if (gameParameters.isHosted || player.isBot) return;
         var wordContents = player.currentWord.GetDisplayContents();
         var wordScore = player.currentWord.score;
         var msg = "";
