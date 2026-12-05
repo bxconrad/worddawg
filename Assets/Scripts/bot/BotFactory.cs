@@ -1,4 +1,6 @@
-﻿namespace bot {
+﻿using UnityEngine;
+
+namespace bot {
     public class BotFactory {
         /* BotLevels
            0 - Add 1 letter. Return lowest score word. Small dictionary.
@@ -28,6 +30,7 @@
 
             bot.trieDictionary = dictionary;
             bot.scoreCalculator = scoreCalculator;
+            MonoBehaviour.print($"~BrucesBotAbstract.Create bot {bot}\n");
             return bot;
         }
     }

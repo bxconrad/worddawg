@@ -5,20 +5,20 @@ using UnityEngine;
 public class ScoreCalculator {
     private readonly GameParameters gameParameters;
 
-    private string[] _dogBonusWords;
+    //private string[] _dogBonusWords;
     public bool isDogBonusWord;
 
     public ScoreCalculator(GameParameters gameParameters) {
         this.gameParameters = gameParameters;
     }
 
-    public string[] dogBonusWords {
-        get => _dogBonusWords;
-        set {
-            _dogBonusWords = value;
-            MonoBehaviour.print($"~ScoreCalculator.Set _dogBonusWords {_dogBonusWords} ");
-        }
-    }
+    // public string[] dogBonusWords {
+    //     get => _dogBonusWords;
+    //     set {
+    //         _dogBonusWords = value;
+    //         MonoBehaviour.print($"~ScoreCalculator.Set _dogBonusWords {_dogBonusWords} ");
+    //     }
+    // }
 
 
     public int CalculateWordScore(string originalWord, string newWord) {
@@ -54,18 +54,21 @@ public class ScoreCalculator {
     }
 
     public bool CalculateDogBonusWord(string word) {
-        isDogBonusWord = false;
-        for (var i = 0; i < _dogBonusWords.Length; i++) {
-            if (word.Equals(_dogBonusWords[i].ToUpper())) {
-                MonoBehaviour.print(
-                    $"~ScoreCalculator.CalculateDogBonusWord {i}  _dogBonusWords[i] {_dogBonusWords[i]}\n");
-                isDogBonusWord = true;
-                return true;
-            }
-        }
+        isDogBonusWord = DictionaryManager.instance.GetDictionaryForDawg().IsValidWord(word);
+        return isDogBonusWord;
 
-        //MonoBehaviour.print("~ScoreCalculator.CalculateDogBonusWord false  word " + word + "\n");
-        return false;
+        // isDogBonusWord = false;
+        // for (var i = 0; i < _dogBonusWords.Length; i++) {
+        //     if (word.Equals(_dogBonusWords[i].ToUpper())) {
+        //         MonoBehaviour.print(
+        //             $"~ScoreCalculator.CalculateDogBonusWord {i}  _dogBonusWords[i] {_dogBonusWords[i]}\n");
+        //         isDogBonusWord = true;
+        //         return true;
+        //     }
+        // }
+        //
+        // //MonoBehaviour.print("~ScoreCalculator.CalculateDogBonusWord false  word " + word + "\n");
+        // return false;
     }
 
     private int CalculateLetterScore(string newWord) {
