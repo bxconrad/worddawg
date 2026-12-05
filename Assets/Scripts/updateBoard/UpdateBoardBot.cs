@@ -5,8 +5,6 @@ using UnityEngine;
 
 public class UpdateBoardBot : UpdateBoardTwo {
     private BrucesBotAbstract brucesBot;
-    private int saveBotLevel = -1;
-
 
     protected override void NewGameInitializePlayers() {
         var botDictionaryTrie = DictionaryManager.instance.GetDictionaryForBot();
