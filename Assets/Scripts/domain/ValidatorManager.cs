@@ -29,10 +29,10 @@ public class ValidatorManager {
             return "You must use at least one letter from the rack";
         }
 
-        var letter = IsLettersContained(inputWord, selectedWord.GetWord(), betterRack.GetWord());
+        var letter = IsLettersContained(inputWord, selectedWord.GetWord(), betterRack.rackLetters);
         if (letter != ' ') {
             MonoBehaviour.print($"~ValidatorManager.ValidateInputWord isLettersAvailable false letter {letter}" +
-                                $"inputWord {inputWord} selectedWord {selectedWord.GetWord()} rack {betterRack.GetWord()} \n");
+                                $"inputWord {inputWord} selectedWord {selectedWord.GetWord()} rack {betterRack.rackLetters} \n");
             return $"The letter {letter} is not in the selected word or the rack";
         }
 

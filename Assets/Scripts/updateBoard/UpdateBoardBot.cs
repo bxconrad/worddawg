@@ -13,9 +13,11 @@ public class UpdateBoardBot : UpdateBoardTwo {
 
         base.NewGameInitializePlayers();
         players[0].isBot = true;
+        players[0].isLocal = false;
     }
 
     protected override void NextTurn() {
+        // bcdo **** needs to wait for deal
         base.NextTurn();
         if (currentPlayer.isBot) {
             CallPlayerBot();
@@ -29,20 +31,20 @@ public class UpdateBoardBot : UpdateBoardTwo {
             words.AddRange(player.wordGrid.FindWordObjects());
         }
 
-        var bestResultMatch = brucesBot.FindBestestWord(words, betterRack.GetWord());
+        var bestResultMatch = brucesBot.FindBestestWord(words, betterRack.rackLetters);
         print($"~~~UpdateBoardBot.CallPlayerBot bestResultMatch {bestResultMatch}\n");
 
-        print($"~UpdateBoardBot.CallPlayerBot betterRack {betterRack} \n");
+        print("~UpdateBoardBot.CallPlayerBot \n");
         if (!string.IsNullOrEmpty(bestResultMatch.GeneratedWord)) {
             AutomateWordEntry(bestResultMatch.SourceObject, bestResultMatch.GeneratedWord);
         }
         else {
-            print($"~UpdateBoardBot.CallPlayerBot  No word Found. Rack {betterRack.GetWord()} call ReplaceRack \n");
+            print($"~UpdateBoardBot.CallPlayerBot  No word Found. Rack {betterRack.rackLetters} call ReplaceRack \n");
             BeginReplaceRackEvent();
             //  AutomatedReplaceRack(3.0f);
         }
 
-        print($"~UpdateBoardBot.CallPlayerBot betterRack {betterRack} \n");
+        print("~UpdateBoardBot.CallPlayerBot\n");
     }
 
 
@@ -55,7 +57,6 @@ public class UpdateBoardBot : UpdateBoardTwo {
         print("~UpdateBoardTwo.AutomatedReplaceRackCoroutine\n");
         yield return new WaitForSeconds(time);
         BeginReplaceRackEvent();
-        NextTurn();
     }
 
     protected void AutomateWordEntry(Word word, string contents) {
@@ -67,10 +68,10 @@ public class UpdateBoardBot : UpdateBoardTwo {
         print($"~UpdateBoardTwo.AutomateWordEntryCoroutine yield turnNumber {turnNumber}\n");
         SetComponentsInteractable(false);
 
-        yield return new WaitForSeconds(2.0f);
+        yield return new WaitForSeconds(3.5f);
         if (word != null) {
             // bcdo should never be null
-            print($"~UpdateBoardTwo.AutomateWordEntryCoroutine betterRack {betterRack} \n");
+            print($"~UpdateBoardTwo.AutomateWordEntryCoroutine rackLetters {betterRack.rackLetters} \n");
 
             LoadSelectedWord(word);
             var wordOwner = word.player;
