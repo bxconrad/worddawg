@@ -34,24 +34,25 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     protected WordGrid wordGrid2;
     private GameObject wordGridScrollPanel2;
 
-    protected void Awake() {
-        Debug.Log("~UpdateBoardAbstract.Awake");
-        //  InitializeVariables(); //bcdo may be dangerous if servicelocator not init. better in start
-    }
-
-
     protected virtual void OnEnable() {
-        Debug.Log($"~UpdateBoardAbstract.OnEnable  {GetType()}");
+        print($"~UpdateBoardAbstract.OnEnable  {GetType()}");
         EventManager.Instance.OnSubmitWord += OnUpdateWordEvent;
         EventManager.Instance.OnReplaceRack += OnReplaceRackEvent;
+        EventManager.Instance.OnRackChanged += OnRackChangedEvent;
     }
 
     protected virtual void OnDisable() {
-        Debug.Log($"~UpdateBoardAbstract.OnDisable  {GetType()}");
+        print($"~UpdateBoardAbstract.OnDisable  {GetType()}");
         EventManager.Instance.OnSubmitWord -= OnUpdateWordEvent;
         EventManager.Instance.OnReplaceRack -= OnReplaceRackEvent;
+        EventManager.Instance.OnRackChanged -= OnRackChangedEvent;
     }
 
+    private void OnRackChangedEvent(object sender, EventManager.RackContentsEventArgs e) {
+        print($"~UpdateBoardAbstract.OnRackChangedEvent rackLetters {e.rackLetters}");
+        betterRack.UpdateRack(e.rackLetters);
+        NextTurn();
+    }
 
     protected abstract void NewGameInitializePlayers();
     protected abstract void NextTurn();
@@ -84,6 +85,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         scoreGrid2 = serviceLocator.scoreGrid2;
         validatorManager = new ValidatorManager();
         scoreCalculator = new ScoreCalculator(gameParameters);
+        isEndGame = false;
         print($"~UpdateBoardAbstract.InitializeVariables end gameParameters {gameParameters} \n");
     }
 
@@ -92,18 +94,14 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         print(
             $"~*UpdateBoardAbstract.NewGame gameParameters GetType {GetType()} GetEntityId  {GetEntityId()} enabled {enabled} {gameParameters}- \n");
         InitializeVariables();
-        isEndGame = false;
         NewGameInitializePlayers();
         InitializeComponents();
-        currentPlayer = players[0]; // nove to nginitplayers...may not be needed
-        currentPlayer.HighlightScoreGrid(true); // move to initcomponents or initplayers
+        currentPlayer = players[0]; // move to initplayers...may not be needed
         toastMaster.UpdateScoreText(currentPlayer); // move to initcomponents
 
         turnNumber = 1;
         print("~UpdateBoardAbstract.NewGame call TriggerOnDeal");
         EventManager.Instance.TriggerOnDeal("");
-        // need letters before bot can go. Possible for bot not to have letters depending on timing
-        NextTurn();
     }
 
     public void StopCoroutines() {
@@ -175,7 +173,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         var word = UpdateWordOnValidSubmitEvent(e.contents, e.previousContents, new DateTime(e.wordId));
         // Update the display after submit
         UpdateAfterSubmit(word);
-        NextTurn();
+        //NextTurn();
 
         print("~UpdateBoardAbstract.OnUpdateWordEvent call TriggerOnDealRpc ");
         EventManager.Instance.TriggerOnDeal(e.rackWord); //bcdo move to UpdateAfterSubmit or nextturn?
@@ -265,7 +263,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         Toast.Show(msg, 8f, Color.red, GameHelper.GetToastPosition());
         // will call triggerOnDeal
         EventManager.Instance.TriggerOnDeal(""); // move to nextTurn?
-        NextTurn();
+        //NextTurn();
     }
 
     // onButtonClick callback from wordGrid1
@@ -300,7 +298,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     }
 
     public void ClearInputWord() {
-        print($"~UpdateBoardAbstract.ClearInputWordButton betterRack {betterRack}\n");
+        print("~UpdateBoardAbstract.ClearInputWordButton\n");
         inputWord.Initialize();
         selectedWord.ResetStateUnselected();
         betterRack.ResetStateUnselected();

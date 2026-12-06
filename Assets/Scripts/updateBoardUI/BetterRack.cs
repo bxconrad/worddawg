@@ -8,7 +8,7 @@ public class BetterRack : MonoBehaviour {
     [SerializeField] private CanvasGroup canvasGroup;
 
     // Holds the letters currently on the rack, e.g., "ABCDEFG"
-    private string rackLetters { get; set; }
+    public string rackLetters { get; set; }
 
     private BTile[] tiles { get; set; }
 
@@ -17,19 +17,26 @@ public class BetterRack : MonoBehaviour {
         Initialize();
     }
 
-    private void OnEnable() {
-        print("~BetterRack.OnEnable");
-        EventManager.Instance.OnRackChanged += OnRackChangedEvent;
-    }
-
-    private void OnDisable() {
-        print("~BetterRack.OnDisable");
-        EventManager.Instance.OnRackChanged -= OnRackChangedEvent;
-    }
-
-    private void OnRackChangedEvent(object sender, EventManager.RackContentsEventArgs e) {
-        print($"~BetterRack.OnRackChangedEvent rackLetters {e.rackLetters}");
-        rackLetters = e.rackLetters;
+    // private void OnEnable() {
+    //     print("~BetterRack.OnEnable");
+    //     EventManager.Instance.OnRackChanged += OnRackChangedEvent;
+    // }
+    //
+    // private void OnDisable() {
+    //     print("~BetterRack.OnDisable");
+    //     EventManager.Instance.OnRackChanged -= OnRackChangedEvent;
+    // }
+    //
+    // private void OnRackChangedEvent(object sender, EventManager.RackContentsEventArgs e) {
+    //     print($"~BetterRack.OnRackChangedEvent rackLetters {e.rackLetters}");
+    //     rackLetters = e.rackLetters;
+    //     ClearRack(); //bcdo could be smarter about this
+    //     InitializeTiles();
+    //     ServiceLocator.instance.updateBoard.NextTurn();
+    // }
+    public void UpdateRack(string letters) {
+        print($"~BetterRack.UpdateRack letters {letters}");
+        rackLetters = letters;
         ClearRack(); //bcdo could be smarter about this
         InitializeTiles();
     }
