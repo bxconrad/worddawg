@@ -5,7 +5,9 @@ public class UpdateBoardSolo : UpdateBoardAbstract {
     protected override void NewGameInitializePlayers() {
         // For One Player Version
         ActivatePanels(false);
-        var player1 = new Player(gameParameters.userName, wordGrid1, scoreGrid1);
+        var player1 = new Player(gameParameters.userName, wordGrid1, scoreGrid1) {
+            isLocal = true
+        };
         players = new[] { player1 };
 
         Toast.Show(

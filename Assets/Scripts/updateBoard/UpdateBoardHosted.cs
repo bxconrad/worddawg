@@ -51,7 +51,6 @@ public class UpdateBoardHosted : UpdateBoardTwo {
         }
     }
 
-
     protected override void GetPlayerOrder() {
         print("~ *** UpdateBoardHosted.GetPlayerOrder ");
 
@@ -60,12 +59,20 @@ public class UpdateBoardHosted : UpdateBoardTwo {
         // We want the local player to have their grid on the left
         // but this is confusing as player1/2 will be opposite on client/host bcdo fix
         if (NetworkManager.Singleton.IsServer) {
-            player1 = new Player(gameParameters.userName, wordGrid1, scoreGrid1);
-            player2 = new Player(GetOpponentName(), wordGrid2, scoreGrid2);
+            player1 = new Player(gameParameters.userName, wordGrid1, scoreGrid1) {
+                isLocal = true
+            };
+            player2 = new Player(GetOpponentName(), wordGrid2, scoreGrid2) {
+                isLocal = false
+            };
         }
         else {
-            player1 = new Player(GetOpponentName(), wordGrid2, scoreGrid2);
-            player2 = new Player(gameParameters.userName, wordGrid1, scoreGrid1);
+            player1 = new Player(GetOpponentName(), wordGrid2, scoreGrid2) {
+                isLocal = false
+            };
+            player2 = new Player(gameParameters.userName, wordGrid1, scoreGrid1) {
+                isLocal = true
+            };
         }
         var r = Random.Range(0, 2);
         r = 0;

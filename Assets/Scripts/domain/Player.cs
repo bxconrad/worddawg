@@ -1,13 +1,14 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Player {
     private static Player DUMMY_PLAYER;
+    private readonly DateTime created;
     private readonly ScoreGrid scoreGrid;
     public readonly WordGrid wordGrid;
     public bool isBot;
     public string longestWord = "";
-
 
     public Player(string name) {
         this.name = name;
@@ -17,8 +18,13 @@ public class Player {
         name = aname;
         wordGrid = awordGrid;
         scoreGrid = ascoreGrid;
+        created = DateTime.Now;
         Initialize();
     }
+
+    public bool isLocal { get; set; }
+
+    public static IEqualityComparer<Player> CreatedComparer { get; } = new CreatedEqualityComparer();
 
     public int currentScore { get; private set; }
     public int highestWordScore { get; private set; }
@@ -93,6 +99,20 @@ public class Player {
     }
 
     public override string ToString() {
-        return $"CurrentScore: {currentScore}, IsBot: {isBot}, Name: {name}";
+        return $"CurrentScore: Name: {name} isLocal {isLocal} {currentScore}, IsBot: {isBot}";
+    }
+
+    private sealed class CreatedEqualityComparer : IEqualityComparer<Player> {
+        public bool Equals(Player x, Player y) {
+            if (ReferenceEquals(x, y)) return true;
+            if (x is null) return false;
+            if (y is null) return false;
+            if (x.GetType() != y.GetType()) return false;
+            return x.created.Equals(y.created);
+        }
+
+        public int GetHashCode(Player obj) {
+            return obj.created.GetHashCode();
+        }
     }
 }

@@ -21,6 +21,8 @@ public class UpdateBoardTwo : UpdateBoardAbstract {
     protected virtual void GetPlayerOrder() {
         var player1 = new Player(GetOpponentName(), wordGrid1, scoreGrid1);
         var player2 = new Player(gameParameters.userName, wordGrid2, scoreGrid2);
+        player1.isLocal = false;
+        player2.isLocal = true;
         players = new[] { player1, player2 };
     }
 

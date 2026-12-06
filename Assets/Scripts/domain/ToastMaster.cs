@@ -36,14 +36,15 @@ public class ToastMaster : MonoBehaviour {
     }
 
     public void ShowToastMessage(Player player) {
-        if (gameParameters.isHosted || player.isBot) return;
+        print($"~ToastMaster.SendToastMessage player {player} ");
+        if (!player.isLocal) return; // bcdo high need different msgs for opponent
         var wordContents = player.currentWord.GetDisplayContents();
         var wordScore = player.currentWord.score;
         var msg = "";
         var toastTime = 15f;
         Toast.Dismiss();
         if (player.currentWord.isDogBonusWord) {
-            print("~ScoreManager.SendToastMessage howl ");
+            print("~ToastMaster.SendToastMessage howl ");
             audioSource.PlayOneShot(howl);
             var dogBonus = player.isBot ? 100 : 250;
             msg = $"Arooo! Special {dogBonus} Point Word Dawg Bonus for {wordContents}!!!\n";
