@@ -3,7 +3,7 @@ using UnityEngine;
 public class BTile : BaseTile {
     private InputWord inputWord;
 
-    public override void OnButtonClick(string buttonString) {
+    protected override void OnButtonClick(string buttonString) {
         inputWord = GameObject.FindGameObjectWithTag("inputWord").GetComponent<InputWord>();
         // print("~BTile.OnButtonClick  buttonString {" + buttonString + "} IsUnselected " + state.name +
         //       " inputword {" + inputWord.GetWordText() + "}\n");
