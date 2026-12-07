@@ -92,6 +92,7 @@ public class SelectedWord : MonoBehaviour, IDragHandler, IEndDragHandler {
                 tile.SetLetter("");
                 tile.gameObject.SetActive(false);
                 tile.SetState(Tile.State.selectedState);
+                tile.RemoveAllListeners();
             }
         }
     }

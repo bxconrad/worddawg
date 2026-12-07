@@ -60,10 +60,14 @@ public abstract class BaseTile : MonoBehaviour {
         else
             text.text = letter;
 
-        button.onClick.RemoveAllListeners();
+        RemoveAllListeners();
         if (!string.IsNullOrEmpty(inLetter)) // can happen at end of game
             button.onClick.AddListener(() => OnButtonClick(inLetter));
     }
 
-    public abstract void OnButtonClick(string buttonString);
+    public void RemoveAllListeners() {
+        button.onClick.RemoveAllListeners();
+    }
+
+    protected abstract void OnButtonClick(string buttonString);
 }

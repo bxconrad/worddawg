@@ -60,6 +60,7 @@ public class InputWord : MonoBehaviour, IPointerClickHandler, IDragHandler, IEnd
             tile.SetLetter("");
             tile.gameObject.SetActive(false);
             tile.SetState(Tile.State.unselectedState);
+            tile.RemoveAllListeners();
         }
     }
 
