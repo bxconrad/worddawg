@@ -30,11 +30,11 @@ public class TransformShaker : MonoBehaviour {
         await ASpin(theTransform, duration, rotations, axis, isForward);
     }
 
-    public async Task ABeginRandomSpin(Transform theTransform, float duration, int rotations) {
-        var axis = rnd.Next(1, 4);
-        var directionForward = rnd.Next(0, 2) == 0;
-        await ABeginSpin(theTransform, duration, rotations, axis, directionForward);
-    }
+    // public async Task ABeginRandomSpin(Transform theTransform, float duration, int rotations) {
+    //     var axis = rnd.Next(1, 4);
+    //     var directionForward = rnd.Next(0, 2) == 0;
+    //     await ABeginSpin(theTransform, duration, rotations, axis, directionForward);
+    // }
 
     public async Task ABeginRandomSpins(Transform[] theTransform, float duration, int rotations) {
         var axis = rnd.Next(1, 4);

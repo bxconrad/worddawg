@@ -8,13 +8,13 @@ public class CanvasGroupHandler : MonoBehaviour {
     private Coroutine _fadeRoutine;
 
     private void Awake() {
-        print("~ScreenFader.Awake\n");
+        // print("~CanvasGroupHandler.Awake\n");
         instance = this;
     }
 
 
     public void FadeIn(CanvasGroup _canvasGroup) {
-        print("~ScreenFader.FadeIn\n");
+        // print("~CanvasGroupHandler.FadeIn\n");
         if (_fadeRoutine != null) {
             StopCoroutine(_fadeRoutine);
         }
@@ -30,7 +30,7 @@ public class CanvasGroupHandler : MonoBehaviour {
     }
 
     private IEnumerator FadeInRoutine(CanvasGroup _canvasGroup) {
-        print("~ScreenFader.FadeInRoutine\n");
+        //print("~CanvasGroupHandler.FadeInRoutine\n");
         _canvasGroup.alpha = 0f;
         _canvasGroup.interactable = false;
         _canvasGroup.blocksRaycasts = false;
@@ -51,13 +51,25 @@ public class CanvasGroupHandler : MonoBehaviour {
         _fadeRoutine = null;
     }
 
+    public static void ToggleCanvasGroup(CanvasGroup canvasGroup) {
+        if (canvasGroup.alpha < 1) ActivateCanvasGroup(canvasGroup);
+        else InactivateCanvasGroup(canvasGroup);
+    }
+
+    public static void ToggleCanvasGroup(CanvasGroup canvasGroup, bool isOpen) {
+        if (isOpen) InactivateCanvasGroup(canvasGroup);
+        else ActivateCanvasGroup(canvasGroup);
+    }
+
     public static void InactivateCanvasGroup(CanvasGroup canvasGroup) {
+        // print("~CanvasGroupHandler.InactivateCanvasGroup\n");
         canvasGroup.alpha = 0;
         canvasGroup.blocksRaycasts = false;
         canvasGroup.interactable = false;
     }
 
     public static void ActivateCanvasGroup(CanvasGroup canvasGroup) {
+        //print("~CanvasGroupHandler.ActivateCanvasGroup\n");
         canvasGroup.alpha = 1;
         canvasGroup.blocksRaycasts = true;
         canvasGroup.interactable = true;
