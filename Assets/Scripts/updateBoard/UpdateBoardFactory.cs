@@ -28,7 +28,7 @@ public class UpdateBoardFactory : MonoBehaviour {
     }
 
     public UpdateBoardAbstract SelectBoardForCurrentMode(GameParameters gameParameters) {
-        print($"~UpdateBoardFactory.SelectBoardForCurrentMode {gameParameters}\n");
+        print($"~*~UpdateBoardFactory.SelectBoardForCurrentMode {gameParameters}\n");
         //DisplayUpdateBoardEntities();
         var nextBoard = ResolveBoard(gameParameters);
 
@@ -40,7 +40,7 @@ public class UpdateBoardFactory : MonoBehaviour {
         _activeBoard = nextBoard;
         ServiceLocator.instance.updateBoard = _activeBoard;
         print(
-            $"~UpdateBoardFactory.SelectBoardForCurrentMode GetType {_activeBoard.GetType()} GetEntityId {_activeBoard.GetEntityId()}\n");
+            $"~*~UpdateBoardFactory.SelectBoardForCurrentMode GetType {_activeBoard.GetType()} GetEntityId {_activeBoard.GetEntityId()}\n");
         return _activeBoard;
     }
 

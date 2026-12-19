@@ -156,7 +156,7 @@ public class Dealer : MonoBehaviour {
         var isFix = false;
         while (distinctCount <= dealString.Length - 2) {
             isFix = true;
-            print($"~Dealer.FixDuplicates *FIX*  dealString {dealString} distinctCount {distinctCount}\n");
+            //print($"~Dealer.FixDuplicates *FIX*  dealString {dealString} distinctCount {distinctCount}\n");
             var lastLetter = updatedDealString.ToString().Substring(dealString.Length - 1, 1);
 
             var isVowel = IsAllVowels(lastLetter);
@@ -220,8 +220,7 @@ public class Dealer : MonoBehaviour {
                         $"~Dealer.FixConsonantOrVowels Could not fix  dealString {dealString} updatedDealString {updatedDealString}\n");
                 }
 
-                print(
-                    $"~Dealer.FixConsonantOrVowels  *** dealString  {dealString} updatedDealString {updatedDealString}\n");
+                //print( $"~Dealer.FixConsonantOrVowels  *** dealString  {dealString} updatedDealString {updatedDealString}\n");
                 //print($"~Dealer.FixConsonantOrVowels  *** numCons  {numCons}\n");
             }
         }

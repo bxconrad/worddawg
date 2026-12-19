@@ -9,8 +9,8 @@ namespace bot {
            3 - Add 3 letters. Return high score word. Small dictionary.
            4 - Add unlimited letters. Return high score word. Big dictionary.
            */
-        public static BrucesBotAbstract Create(int botLevel, TrieDictionary dictionary,
-            ScoreCalculator scoreCalculator) {
+        //  public static BrucesBotAbstract Create(int botLevel, TrieDictionary dictionary,
+        public static BrucesBotAbstract Create(int botLevel, ScoreCalculator scoreCalculator) {
             BrucesBotAbstract bot;
             if (botLevel == 0) {
                 bot = new BrucesBot0();
@@ -28,7 +28,7 @@ namespace bot {
                 bot = new BrucesBot4();
             }
 
-            bot.trieDictionary = dictionary;
+            //bot.trieDictionary = dictionary;
             bot.scoreCalculator = scoreCalculator;
             MonoBehaviour.print($"~BrucesBotAbstract.Create bot {bot}\n");
             return bot;

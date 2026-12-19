@@ -47,7 +47,7 @@ public class BetterRack : MonoBehaviour {
         StopAllCoroutines();
         var tilesx = GetComponentsInChildren<BTile>();
         foreach (var child in tilesx) {
-            print("~WordGrid.BetterRack destroying " + child.gameObject.name + "\n");
+            //print("~BetterRack.Initialize destroying " + child.gameObject.name + "\n");
             Destroy(child.gameObject);
         }
 
@@ -73,7 +73,7 @@ public class BetterRack : MonoBehaviour {
         for (var i = 0; i < Mathf.Min(wordChars.Length, tiles.Length); i++) {
             //    print("~BetterRack.InitializeTiles i " + i + "\n");
             tiles[i].SetLetter(wordChars[i].ToString());
-            tiles[i].SetState(Tile.State.unselectedState);
+            tiles[i].SetState(BaseTile.State.unselectedState);
         }
     }
 
@@ -93,7 +93,7 @@ public class BetterRack : MonoBehaviour {
         foreach (var t in tiles) {
             //print("~BetterRack.InitializeTiles i " + i + "\n");
             t.SetLetter("");
-            t.SetState(Tile.State.unselectedState);
+            t.SetState(BaseTile.State.unselectedState);
         }
     }
 
@@ -101,7 +101,7 @@ public class BetterRack : MonoBehaviour {
     public void ResetStateUnselected() {
         //print("~BetterRack.ResetStateUnselected");
         foreach (var tile in tiles) {
-            tile.SetState(Tile.State.unselectedState);
+            tile.SetState(BaseTile.State.unselectedState);
         }
     }
 
@@ -228,7 +228,7 @@ public class BetterRack : MonoBehaviour {
             }
 
             tiles[i].SetLetter(wordChars[i].ToString());
-            tiles[i].SetState(Tile.State.unselectedState);
+            tiles[i].SetState(BaseTile.State.unselectedState);
             if (isYield) {
                 print("~~~BetterRack.InitializeTilesAutomated i " + i + "\n");
                 yield return new WaitForSeconds(.3f);
@@ -250,7 +250,7 @@ public class BetterRack : MonoBehaviour {
         foreach (var tile in tiles) {
             if (tile.IsSelected()) {
                 tile.SetLetter("");
-                tile.SetState(Tile.State.unselectedState);
+                tile.SetState(BaseTile.State.unselectedState);
             }
         }
 

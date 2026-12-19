@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 public abstract class UpdateBoardAbstract : MonoBehaviour {
     [SerializeField] protected ServiceLocator serviceLocator;
-
     protected BetterRack betterRack;
-    protected Player currentPlayer;
-    protected int currentPlayerNumber;
     private Dealer dealer;
     private GameObject dummyPanel;
     protected GameParameters gameParameters;
@@ -17,7 +14,6 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     private GameObject logoImage2;
     protected Player[] players;
     private UpdateBoardButtonHandler replaceRackButton;
-    protected string saveLanguage = "";
     protected ScoreCalculator scoreCalculator;
     protected ScoreGrid scoreGrid1;
     protected ScoreGrid scoreGrid2;
@@ -28,21 +24,21 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     private ToastMaster toastMaster;
     private TransformShaker transformShaker;
     protected int turnNumber;
-    protected GameObject updateButtons;
+    private GameObject updateButtons;
     private ValidatorManager validatorManager;
     protected WordGrid wordGrid1;
     protected WordGrid wordGrid2;
     private GameObject wordGridScrollPanel2;
 
     protected virtual void OnEnable() {
-        print($"~UpdateBoardAbstract.OnEnable  {GetType()}");
+        // print($"~UpdateBoardAbstract.OnEnable  {GetType()}");
         EventManager.Instance.OnSubmitWord += OnUpdateWordEvent;
         EventManager.Instance.OnReplaceRack += OnReplaceRackEvent;
         EventManager.Instance.OnRackChanged += OnRackChangedEvent;
     }
 
     protected virtual void OnDisable() {
-        print($"~UpdateBoardAbstract.OnDisable  {GetType()}");
+        //print($"~UpdateBoardAbstract.OnDisable  {GetType()}");
         EventManager.Instance.OnSubmitWord -= OnUpdateWordEvent;
         EventManager.Instance.OnReplaceRack -= OnReplaceRackEvent;
         EventManager.Instance.OnRackChanged -= OnRackChangedEvent;
@@ -58,7 +54,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     protected abstract void NextTurn();
 
     // --- new game initialization ---
-    private void InitializeVariables() {
+    protected void InitializeVariables() {
         print($"~UpdateBoardAbstract.InitializeVariables   {GetType()} {serviceLocator}\n");
         serviceLocator = ServiceLocator.instance;
         inputWord = serviceLocator.inputWord;
@@ -91,13 +87,13 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
 
 
     public virtual void NewGame() {
-        print(
-            $"~*UpdateBoardAbstract.NewGame gameParameters GetType {GetType()} GetEntityId  {GetEntityId()} enabled {enabled} {gameParameters}- \n");
+        // print(
+        //     $"~*UpdateBoardAbstract.NewGame gameParameters GetType {GetType()} GetEntityId  {GetEntityId()} enabled {enabled} {gameParameters}- \n");
+        print($"~*~UpdateBoardAbstract.NewGame Type {GetType()} gameParameters {gameParameters}- \n");
         InitializeVariables();
         NewGameInitializePlayers();
         InitializeComponents();
-        currentPlayer = players[0]; // move to initplayers...may not be needed
-        toastMaster.UpdateScoreText(currentPlayer); // move to initcomponents
+        toastMaster.UpdateScoreText(GetCurrentPlayer()); // move to initcomponents
 
         turnNumber = 1;
         print("~UpdateBoardAbstract.NewGame call TriggerOnDeal");
@@ -130,14 +126,28 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         wordGrid1.UpdateGridLayoutConstraint(isTwoPlayer ? 1 : 2);
         selectedWordGo.SetActive(false);
         dummyPanel.SetActive(true);
-        CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
+
+        // could be not interactable from previous two player game
+        betterRack.SetInteractable(true);
+        inputWord.SetInteractable(true);
+        wordGrid1.SetInteractable(true);
+        UpdateButtonsInteractable(true);
+
+        // CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
+        CanvasGroupHandler.ActivateCanvasGroup(serviceLocator.updateBoardCanvasGroup);
     }
 
+    protected void UpdateButtonsInteractable(bool isInteractable) {
+        print($"~UpdateBoardTwo.UpdateButtonsInteractable  isInteractable {isInteractable}\n");
+        var buttons = updateButtons.GetComponent<CanvasGroup>();
+        buttons.alpha = isInteractable ? 1 : (float).3;
+        buttons.interactable = isInteractable;
+    }
     // --- Submit update logic ---
 
     // Begin submit processing and validation
     public void SubmitInputWordButton() {
-        print($"~UpdateBoardAbstract.SubmitInputWordButton {currentPlayer} inputWord {inputWord} \n");
+        print($"~UpdateBoardAbstract.SubmitInputWordButton {GetCurrentPlayer()} inputWord {inputWord} \n");
         Toast.Dismiss();
 
         var validationResult = validatorManager.ValidateInputWord(selectedWord, betterRack, inputWord.GetWord());
@@ -157,7 +167,7 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         var word = selectedWord.gameObject.activeInHierarchy ? selectedWord.GetWordObject() : null;
         var originalWordString = "";
         if (word == null) {
-            word = new Word(newWordString, currentPlayer, DateTime.Now);
+            word = new Word(newWordString, GetCurrentPlayer(), DateTime.Now);
         }
         else {
             originalWordString = word.contents;
@@ -185,32 +195,33 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         print(
             $"~UpdateBoardAbstract.UpdateWordOnValidSubmitEvent newWordString {newWordString} originalWordString {originalWordString} wordId {wordId}   \n");
         // duplicate the word that was sent in the event with the same id
-        var word = new Word(newWordString, originalWordString, currentPlayer, wordId);
+        var word = new Word(newWordString, originalWordString, GetCurrentPlayer(), wordId);
         // if we find this word already in players wordGrid, isSamePlayer will be true
         //bcdo refactor to method. always return true for solo player
-        var isSamePlayer = currentPlayer.wordGrid.FindDisplayButtonForWordObjectById(word) != null;
+        var isSamePlayer = GetCurrentPlayer().wordGrid.FindDisplayButtonForWordObjectById(word) != null;
         var score = scoreCalculator.CalculateWordScore(originalWordString, newWordString, !isSamePlayer,
-            currentPlayer.isBot);
+            GetCurrentPlayer().isBot);
         word.score = score;
         // For new word, add to player and its wordGrid
         if (string.IsNullOrEmpty(originalWordString)) {
             print($"~UpdateBoardAbstract.UpdateWordOnValidSubmitEvent new word {word}\n");
-            currentPlayer.AddNewWord(word);
-            currentPlayer.wordGrid.InstantiateDisplayButton(word);
+            GetCurrentPlayer().AddNewWord(word);
+            GetCurrentPlayer().wordGrid.InstantiateDisplayButton(word);
         }
         // For Solo play, isSamePlayer will always be true so it will never be a steal
         else if (isSamePlayer) {
             // Player modified own word, Update the word for the current player
             print($"~UpdateBoardAbstract.UpdateWordOnValidSubmitEvent  same player, update existing word  {word} \n");
-            currentPlayer.UpdateExistingWord(word, newWordString, score);
-            currentPlayer.wordGrid.UpdateDisplayButton(word);
+            GetCurrentPlayer().UpdateExistingWord(word, newWordString, score);
+            GetCurrentPlayer().wordGrid.UpdateDisplayButton(word);
         }
         else {
             // It's a steal! Add word to current player and remove from other player
-            print($"~UpdateBoardAbstract.UpdateWordOnValidSubmitEvent  STEAL!!!  {word}\n");
-            currentPlayer.UpdateExistingWord(word, newWordString, score);
-            currentPlayer.wordGrid.InstantiateDisplayButton(word);
-            OtherPlayer().wordGrid.DestroyDisplayButtonForWordObject(word);
+            print(
+                $"~!~UpdateBoardAbstract.UpdateWordOnValidSubmitEvent  STEAL!!!  current {GetCurrentPlayer().name} other {GetOtherPlayer().name} word  {word}\n");
+            GetCurrentPlayer().UpdateExistingWord(word, newWordString, score);
+            GetCurrentPlayer().wordGrid.InstantiateDisplayButton(word);
+            GetOtherPlayer().wordGrid.DestroyDisplayButtonForWordObject(word);
         }
         return word;
     }
@@ -220,14 +231,14 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         print($"~UpdateBoardAbstract.UpdateAfterSubmit word {word}\n");
         selectedWord.gameObject.SetActive(false);
         dummyPanel.SetActive(true);
-        toastMaster.UpdateScoreText(currentPlayer);
-        currentPlayer.UpdateScoreGrid();
-        currentPlayer.currentWord.isDogBonusWord =
+        toastMaster.UpdateScoreText(GetCurrentPlayer());
+        GetCurrentPlayer().UpdateScoreGrid();
+        GetCurrentPlayer().currentWord.isDogBonusWord =
             scoreCalculator.CalculateDogBonusWord(word.contents); // repeat for bot for toast message
-        toastMaster.ShowToastMessage(currentPlayer);
+        toastMaster.ShowToastMessage(GetCurrentPlayer());
 
         // this makes list scroll to top and appear correctly. bcdo move to wordGrid
-        var scrollRect = currentPlayer.wordGrid.GetComponentInParent<ScrollRect>();
+        var scrollRect = GetCurrentPlayer().wordGrid.GetComponentInParent<ScrollRect>();
         print($"~UpdateBoardAbstract.UpdateAfterSubmit scrollRect {scrollRect}\n");
         if (scrollRect != null) {
             scrollRect.verticalNormalizedPosition = 1.0f; //bcdo hi null
@@ -253,13 +264,13 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     private void OnReplaceRackEvent(object sender, EventArgs e) {
         print($"~UpdateBoardAbstract.OnReplaceRackEvent {replaceRackButton.IsNearEndGame}\n");
         var points = -50;
-        currentPlayer.UpdateScoreForReplaceRack(points);
-        toastMaster.UpdateScoreText(currentPlayer);
-        print($"~UpdateBoardAbstract.OnReplaceRackEvent   currentPlayer {currentPlayer}\n");
+        GetCurrentPlayer().UpdateScoreForReplaceRack(points);
+        toastMaster.UpdateScoreText(GetCurrentPlayer());
+        print($"~UpdateBoardAbstract.OnReplaceRackEvent   GetCurrentPlayer() {GetCurrentPlayer()}\n");
 
         ClearInputWord();
         var msg =
-            $"{currentPlayer.name} could not make a word and has replaced the rack. There is a penalty of 50 points and loss of turn.";
+            $"{GetCurrentPlayer().name} could not make a word and has replaced the rack. There is a penalty of 50 points and loss of turn.";
         Toast.Show(msg, 8f, Color.red, GameHelper.GetToastPosition());
         // will call triggerOnDeal
         EventManager.Instance.TriggerOnDeal(""); // move to nextTurn?
@@ -308,8 +319,8 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
     public void CancelUpdateButton() {
         ClearInputWord();
         print("~UpdateBoardTwo.CancelInputWordButton calling deselect \n");
-        currentPlayer.wordGrid.DeselectButton();
-        OtherPlayer().wordGrid.DeselectButton();
+        GetCurrentPlayer().wordGrid.DeselectButton();
+        GetOtherPlayer().wordGrid.DeselectButton();
         RemoveSelectedWord();
     }
 
@@ -317,12 +328,21 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         return players;
     }
 
-    protected Player OtherPlayer() {
-        var otherPlayer = players[0];
-        if (currentPlayerNumber == 0) {
-            //bcd can be moved to  UpdateBoardTwo
-            if (gameParameters.isBot) otherPlayer = players[1];
-        }
-        return otherPlayer;
+    protected Player GetCurrentPlayer() {
+        var currentPlayerIndex = turnNumber % players.Length;
+        return players[currentPlayerIndex];
     }
+
+    protected Player GetOtherPlayer() {
+        var currentPlayerIndex = (turnNumber + 1) % players.Length;
+        return players[currentPlayerIndex];
+    }
+    // protected Player OtherPlayer() {
+    //     var otherPlayer = players[0];
+    //     if (currentPlayerNumber == 0) {
+    //         //bcd can be moved to  UpdateBoardTwo
+    //         if (gameParameters.isBot) otherPlayer = players[1];
+    //     }
+    //     return otherPlayer;
+    // }
 }

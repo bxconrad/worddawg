@@ -30,6 +30,7 @@ public class EventManager : NetworkBehaviour {
     public event EventHandler<EventArgs> OnGameEnd;
     public event EventHandler<EventArgs> OnRepeatGame;
     public event EventHandler<EventArgs> OnReplaceRack;
+    public event EventHandler<EventArgs> OnGameManagerInitialize;
     public event EventHandler<StartSetupEventArgs> OnNotifyClientStarted;
     public event EventHandler<StartSetupEventArgs> OnNotifyHostStarted;
 
@@ -56,30 +57,21 @@ public class EventManager : NetworkBehaviour {
 
     [Rpc(SendTo.NotServer)]
     public void TriggerOnHostStartedRpc(string userName) {
-        print($"~~~~EventManager.TriggerOnHostStartedRpc {userName}");
+        print($"~*~~~EventManager.TriggerOnHostStartedRpc {userName}");
         OnNotifyHostStarted?.Invoke(this, new StartSetupEventArgs {
             localClientId = NetworkManager.Singleton.LocalClientId,
             userName = userName
         });
     }
 
-    public void TriggerOnNewNewGame() {
-        print("~EventManager.TriggerOnRepeatGame");
-        if (IsNotHosted()) {
-            TriggerOnRepeatGameLocal();
-        }
-        else {
-            TriggerOnRepeatGameRpc();
-        }
-    }
-
+    // called from gameManager.RepeatGame. bcdo test
     public void TriggerOnRepeatGame() {
         print("~EventManager.TriggerOnRepeatGame");
-        if (IsNotHosted()) {
-            TriggerOnRepeatGameLocal();
+        if (IsHosted()) {
+            TriggerOnRepeatGameRpc();
         }
         else {
-            TriggerOnRepeatGameRpc();
+            TriggerOnRepeatGameLocal();
         }
     }
 
@@ -95,26 +87,16 @@ public class EventManager : NetworkBehaviour {
         OnRepeatGame?.Invoke(this, EventArgs.Empty);
     }
 
-    public void TriggerOnNewGameEnd() {
-        print("~EventManager.TriggerOnGameEnd");
-        if (IsNotHosted()) {
-            TriggerOnGameEndLocal();
-        }
-        else {
-            TriggerOnGameEndRpc();
-        }
-    }
-
+    // ends game and shows stats
     public void TriggerOnGameEnd() {
         print("~EventManager.TriggerOnGameEnd");
-        if (IsNotHosted()) {
-            TriggerOnGameEndLocal();
-        }
-        else {
+        if (IsHosted()) {
             TriggerOnGameEndRpc();
         }
+        else {
+            TriggerOnGameEndLocal();
+        }
     }
-
 
     [Rpc(SendTo.ClientsAndHost)]
     private void TriggerOnGameEndRpc() {
@@ -141,12 +123,12 @@ public class EventManager : NetworkBehaviour {
 
     [Rpc(SendTo.ClientsAndHost)]
     private void TriggerOnGameStartRpc(string userName) {
-        print($"~EventManager.TriggerOnGameStartRpc  IsServer {IsServer} ");
+        print($"~*~EventManager.TriggerOnGameStartRpc  IsServer {IsServer} ");
         TriggerOnGameStartLocal(userName);
     }
 
     private void TriggerOnGameStartLocal(string userName) {
-        print("~EventManager.TriggerOnGameStartLocal");
+        print("~*~EventManager.TriggerOnGameStartLocal");
         OnGameStart?.Invoke(this, EventArgs.Empty);
     }
 
@@ -176,13 +158,13 @@ public class EventManager : NetworkBehaviour {
     }
 
     public void TriggerOnReplaceRack() {
-        print($"~EventManager.TriggerOnReplaceRack IsServer? {IsServer}  IsNotHosted {IsNotHosted()} ");
+        print("~EventManager.TriggerOnReplaceRack");
 
-        if (IsNotHosted()) {
-            TriggerOnReplaceRackLocal();
+        if (IsHosted()) {
+            TriggerOnReplaceRackRpc();
         }
         else {
-            TriggerOnReplaceRackRpc();
+            TriggerOnReplaceRackLocal();
         }
     }
 
@@ -202,8 +184,6 @@ public class EventManager : NetworkBehaviour {
     // called from UpdateBoard.NewGame and OnUpdateWordEvent 
     // also from dealer via replaceRack
     public void TriggerOnDeal(string rackLetters) {
-        print(
-            $"~EventManager.TriggerOnDeal Host? {NetworkManager.Singleton.IsHost}  Client? {NetworkManager.Singleton.IsClient} ");
         print($"~~EventManager.TriggerOnDeal  isAuthoritative? {IsAuthoritative()} ");
 
         if (IsAuthoritative()) {
@@ -221,13 +201,12 @@ public class EventManager : NetworkBehaviour {
 
 
     public void TriggerOnSubmitWord(string newWordString, string originalWordString, long wordId, string rackWord) {
-        print(
-            $"~EventManager.TriggerOnSubmitWord Host? {NetworkManager.Singleton.IsHost}  Client? {NetworkManager.Singleton.IsClient} ");
-        if (IsNotHosted()) {
-            TriggerOnSubmitWordLocal(newWordString, originalWordString, wordId, rackWord);
+        print("~EventManager.TriggerOnSubmitWord ");
+        if (IsHosted()) {
+            TriggerOnSubmitWordRpc(newWordString, originalWordString, wordId, rackWord);
         }
         else {
-            TriggerOnSubmitWordRpc(newWordString, originalWordString, wordId, rackWord);
+            TriggerOnSubmitWordLocal(newWordString, originalWordString, wordId, rackWord);
         }
     }
 
@@ -250,14 +229,42 @@ public class EventManager : NetworkBehaviour {
         TriggerOnSubmitWordLocal(newWordString, originalWordString, wordId, rackWord);
     }
 
+    //---------------------------
+    public void TriggerOnGameManagerInitialize() {
+        print("~EventManager.TriggerOnGameManagerInitialize ");
+        if (IsHosted()) {
+            TriggerOnGameManagerInitializeRpc();
+        }
+        else {
+            TriggerOnGameManagerInitializeLocal();
+        }
+    }
 
-    private static bool IsNotHosted() {
-        var retVal = !NetworkManager.Singleton.IsListening;
-        print($"~EventManager.IsNotHosted retVal {retVal}  ");
+    private void TriggerOnGameManagerInitializeLocal() {
+        print("~EventManager.TriggerOnGameManagerInitializeLocal");
+        //   EventManager.Instance.OnRackChanged?.Invoke(this, new EventManager.RackContentsEventArgs {
+        OnGameManagerInitialize?.Invoke(this, EventArgs.Empty);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void TriggerOnGameManagerInitializeRpc() {
+        print("~EventManager.TriggerOnGameManagerInitializeRpc");
+        TriggerOnGameManagerInitializeLocal();
+    }
+
+
+    //-----------------------------------------------------
+    private static bool IsHosted() {
+        var retVal = NetworkManager.Singleton.IsListening;
+        print($"~EventManager.IsHosted retVal {retVal}  ");
         return retVal;
     }
 
-    // We are either the server in a hosted game or the game is not hostedOh no I didn't 
+    private static bool IsNotHosted() {
+        return !IsHosted();
+    }
+
+    // We are either the server in a hosted game or the game is not hosted
     private bool IsAuthoritative() {
         var retVal = !NetworkManager.Singleton.IsListening || NetworkManager.Singleton.IsServer;
         print($"~EventManager.isAuthoritative retVal {retVal}  ");

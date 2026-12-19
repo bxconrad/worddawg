@@ -6,13 +6,16 @@ using UnityEngine.UI;
 public abstract class BaseTile : MonoBehaviour {
     // had to do this field as serializedField
     [SerializeField] private CanvasGroup canvasGroup;
+
     private Image image;
     private Color originalColor;
-    public Tile.State state;
+    public State state;
     private TextMeshProUGUI text;
     private Button button { get; set; }
     public string letter { get; private set; }
     public BTile originTile { get; private set; }
+    public string originId { get; private set; }
+    public int originLoc { get; private set; }
 
     protected virtual void Awake() {
         text = GetComponentInChildren<TextMeshProUGUI>();
@@ -27,18 +30,18 @@ public abstract class BaseTile : MonoBehaviour {
     }
 
     public bool IsSelected() {
-        return state != null && Tile.State.SELECTED.Equals(state.name);
+        return state != null && State.SELECTED.Equals(state.name);
     }
 
     public bool IsUnselected() {
-        return state != null && Tile.State.UNSELECTED.Equals(state.name);
+        return state != null && State.UNSELECTED.Equals(state.name);
     }
 
 
-    public void SetState(Tile.State state) {
-        // print("~BaseTile.SetState  " + state.name + "\n");
+    public void SetState(State state) {
+        // print("~BaseTile.SetState  " + BaseTile.State.name + "\n");
         this.state = state;
-        image.color = Tile.State.UNSELECTED.Equals(state.name) ? originalColor : state.fillColor;
+        image.color = State.UNSELECTED.Equals(state.name) ? originalColor : state.fillColor;
     }
 
     public void SetOriginTile(BTile tile) {
@@ -70,4 +73,22 @@ public abstract class BaseTile : MonoBehaviour {
     }
 
     protected abstract void OnButtonClick(string buttonString);
+
+    public class State {
+        public static readonly string SELECTED = "SELECTED";
+        public static readonly string UNSELECTED = "UNSELECTED";
+
+        public static readonly State unselectedState = new(Color.blue, UNSELECTED);
+        public static readonly State selectedState = new(Color.gray, SELECTED);
+
+
+        public Color fillColor;
+
+        private State(Color fillColor, string name) {
+            this.fillColor = fillColor;
+            this.name = name;
+        }
+
+        public string name { get; set; }
+    }
 }

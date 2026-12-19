@@ -112,27 +112,4 @@ public class Stats : MonoBehaviour {
         textUpdaters[3].SetMyText(bestMarker);
         rowNum++;
     }
-
-    // public void OnResetStatsButtonClicked() {
-    //     print("~Stats.OnResetStatsButtonClicked \n");
-    //
-    //     foreach (var statKey in STAT_KEYS) {
-    //         PlayerPrefs.DeleteKey(statKey);
-    //         foreach (var gameMode in STAT_GAME_MODES) {
-    //             var key = statKey + "_" + gameMode;
-    //             PlayerPrefs.DeleteKey(key);
-    //             print("~Stats.OnResetStatsButtonClicked " + key + " \n");
-    //         }
-    //     }
-    //
-    //     ResetPrefs();
-    //     //UpdateStats(currentGameMode);
-    // }
-    //
-    // private void ResetPrefs() {
-    //     print("~Stats.ResetPrefs " + MyPrefs.GetNumRackLetters() + " \n");
-    //     foreach (var key in MyPrefs.PREFS_KEYS) {
-    //         PlayerPrefs.DeleteKey(key);
-    //     }
-    // }
 }

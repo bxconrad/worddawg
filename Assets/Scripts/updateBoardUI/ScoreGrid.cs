@@ -13,20 +13,19 @@ public class ScoreGrid : MonoBehaviour {
     }
 
     public void DisplayActiveTurn() {
-        image.color = Color.white;
-        userName.color = Color.black;
+        image.color = Color.green;
+        //userName.color = Color.black;
         userName.fontStyle = FontStyles.Bold;
-        totalScore.color = Color.black;
+        //totalScore.color = Color.black;
         totalScore.fontStyle = FontStyles.Bold;
     }
 
     public void DisplayInactiveTurn() {
-        var myColor = new Color(.5f, .5f, .5f, 1.0f);
-        image.color = Color.black;
-        userName.color = myColor; // Color.tan;
+        //var myColor = new Color(.5f, .5f, .5f, 1.0f);
+        image.color = Color.red;
+        //userName.color = Color.black; 
         userName.fontStyle = FontStyles.Normal;
-
-        totalScore.color = Color.white; //
+        //totalScore.color = Color.black; 
         totalScore.fontStyle = FontStyles.Normal;
     }
 }

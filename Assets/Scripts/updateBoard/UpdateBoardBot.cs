@@ -7,8 +7,11 @@ public class UpdateBoardBot : UpdateBoardTwo {
     private BrucesBotAbstract brucesBot;
 
     protected override void NewGameInitializePlayers() {
-        var botDictionaryTrie = DictionaryManager.instance.GetDictionaryForBot();
-        brucesBot = BotFactory.Create(gameParameters.botLevel, botDictionaryTrie, scoreCalculator);
+        // var botDictionaryTrie = DictionaryManager.instance.GetDictionaryForBot();
+        // brucesBot = BotFactory.Create(gameParameters.botLevel, botDictionaryTrie, scoreCalculator);
+        // var botDictionaryTrie = DictionaryManager.instance.GetDictionaryForBot();
+        // brucesBot = BotFactory.Create(gameParameters.botLevel, botDictionaryTrie, scoreCalculator);
+        brucesBot = BotFactory.Create(gameParameters.botLevel, scoreCalculator);
         opponentName = MyPrefs.BOT_NAMES[gameParameters.botLevel];
 
         base.NewGameInitializePlayers();
@@ -19,7 +22,7 @@ public class UpdateBoardBot : UpdateBoardTwo {
     protected override void NextTurn() {
         // bcdo **** needs to wait for deal
         base.NextTurn();
-        if (currentPlayer.isBot) {
+        if (GetCurrentPlayer().isBot) {
             CallPlayerBot();
         }
     }

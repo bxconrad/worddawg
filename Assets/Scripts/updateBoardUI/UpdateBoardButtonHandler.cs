@@ -10,12 +10,12 @@ public class UpdateBoardButtonHandler : MonoBehaviour {
     private UpdateBoardAbstract updateBoard;
 
     private void OnEnable() {
-        Debug.Log("UpdateBoardButtonHandler.OnEnable");
+        //Debug.Log("UpdateBoardButtonHandler.OnEnable");
         EventManager.Instance.OnRackChanged += OnRackChangedEvent;
     }
 
     private void OnDisable() {
-        Debug.Log("UpdateBoardButtonHandler.OnDisable");
+        //Debug.Log("UpdateBoardButtonHandler.OnDisable");
         EventManager.Instance.OnRackChanged -= OnRackChangedEvent;
     }
 

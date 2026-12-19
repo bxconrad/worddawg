@@ -19,6 +19,7 @@ public class GameParameters : MonoBehaviour {
 
 
     public void Initialize() {
+        print("~*~GameParameters.Initialize\n");
         userName = Settings.GetUserName();
         language = MyPrefs.PREFS_LANG_EN;
         numRackLetters = MyPrefs.DEFAULT_NUM_RACK_LETTERS;
@@ -29,8 +30,6 @@ public class GameParameters : MonoBehaviour {
         isGameOfTheDay = false;
         isBot = false;
         isHosted = false;
-
-        //gameMode = ""; don't init gameMode, need it for same game replay
     }
 
     public override string ToString() {

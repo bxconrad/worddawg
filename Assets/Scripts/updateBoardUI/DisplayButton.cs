@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class DisplayButton : MonoBehaviour {
-    private readonly Color selectedColor = Tile.State.selectedState.fillColor; // new(1f, .5f, 0f);
+    private readonly Color selectedColor = BaseTile.State.selectedState.fillColor; // new(1f, .5f, 0f);
     private Image image;
     private Color originalColor;
     private TextMeshProUGUI text;

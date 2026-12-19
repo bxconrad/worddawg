@@ -17,8 +17,10 @@ public class ServiceLocator : MonoBehaviour {
     [SerializeField] public WordGrid wordGrid2;
     [SerializeField] public ScoreGrid scoreGrid1;
     [SerializeField] public ScoreGrid scoreGrid2;
+
     [SerializeField] public GameObject wordGridScrollPanel2;
-    [SerializeField] public CanvasGroup scorePanelCanvasGroup;
+
+    //  [SerializeField] public CanvasGroup scorePanelCanvasGroup;
     [SerializeField] public GameObject scorePanel;
     [SerializeField] public InputWord inputWord;
     [SerializeField] public SelectedWord selectedWord;

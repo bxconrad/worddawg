@@ -5,8 +5,9 @@ using UnityEngine;
 namespace bot {
     public abstract class BrucesBotAbstract {
         protected int maxLetters = 0;
+
         public ScoreCalculator scoreCalculator;
-        public ITrieDictionary trieDictionary;
+        //public ITrieDictionary trieDictionary;
 
         public ResultMatch FindBestestWord(List<Word> sourceWords,
             string rackWord,
@@ -111,7 +112,8 @@ namespace bot {
                 if (MeetsRequirements(currentPrefix, requiredLetters)) {
                     //   MonoBehaviour.print($"~BrucesBotAbstract.FindWordsRecursive  currentPrefix {currentPrefix} \n");
 
-                    if (trieDictionary.Contains(currentPrefix)) {
+                    //     if (trieDictionaryManager.Contains(currentPrefix)) {
+                    if (DictionaryManager.instance.GetDictionaryForBot().Contains(currentPrefix)) {
                         if (!IsPluralized(sourceeWord, currentPrefix)) {
                             //MonoBehaviour.print($"~BrucesBotAbstract.FindWordsRecursive  adding {currentPrefix} \n");
                             foundWords.Add(currentPrefix);
@@ -126,7 +128,8 @@ namespace bot {
             //     MonoBehaviour.print(
             //         $"~BrucesBotAbstract.FindWordsRecursive  not prefix currentPrefix {currentPrefix} \n");
             if (currentPrefix.Length >= maxLength) return;
-            if (currentPrefix.Length > 0 && !trieDictionary.HasPrefix(currentPrefix))
+//            if (currentPrefix.Length > 0 && !trieDictionary.HasPrefix(currentPrefix))
+            if (currentPrefix.Length > 0 && !DictionaryManager.instance.GetDictionaryForBot().HasPrefix(currentPrefix))
                 return;
 
             // 4. GENERATE PERMUTATIONS

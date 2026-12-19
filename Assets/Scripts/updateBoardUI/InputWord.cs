@@ -59,7 +59,7 @@ public class InputWord : MonoBehaviour, IPointerClickHandler, IDragHandler, IEnd
             var tile = tiles[i];
             tile.SetLetter("");
             tile.gameObject.SetActive(false);
-            tile.SetState(Tile.State.unselectedState);
+            tile.SetState(BaseTile.State.unselectedState);
             tile.RemoveAllListeners();
         }
     }
@@ -97,7 +97,7 @@ public class InputWord : MonoBehaviour, IPointerClickHandler, IDragHandler, IEnd
 
     public void RemoveLetter(BTile originTile) {
         //print("~InputWord.RemoveLetter \n");
-        originTile.SetState(Tile.State.unselectedState);
+        originTile.SetState(BaseTile.State.unselectedState);
         for (var i = 0; i < tiles.Length; i++) {
             var tile = tiles[i];
             if (ReferenceEquals(originTile, tile.originTile)) {

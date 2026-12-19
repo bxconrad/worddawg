@@ -1,15 +1,13 @@
 using EasyUI.Toast;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class UpdateBoardTwo : UpdateBoardAbstract {
-    private int localPlayerNumber;
+    // private int localPlayerNumber;
     protected string opponentName { get; set; }
 
 
     protected override void NewGameInitializePlayers() {
-        localPlayerNumber = NetworkManager.Singleton.IsHost ? 0 : 1;
         UpdateButtonsInteractable(true);
         ActivatePanels(true);
         print($"~UpdateBoardTwo.Start NewGameInitializePlayers scoreGrid1 -{scoreGrid1}- scoreGrid2 -{scoreGrid2}-\n");
@@ -19,8 +17,8 @@ public class UpdateBoardTwo : UpdateBoardAbstract {
     }
 
     protected virtual void GetPlayerOrder() {
-        var player1 = new Player(GetOpponentName(), wordGrid1, scoreGrid1);
-        var player2 = new Player(gameParameters.userName, wordGrid2, scoreGrid2);
+        var player1 = new Player(GetOpponentName(), wordGrid1, scoreGrid1, 1);
+        var player2 = new Player(gameParameters.userName, wordGrid2, scoreGrid2, 2);
         player1.isLocal = false;
         player2.isLocal = true;
         players = new[] { player1, player2 };
@@ -36,13 +34,15 @@ public class UpdateBoardTwo : UpdateBoardAbstract {
         print($"~UpdateBoardTwo.NextTurn turnNumber {turnNumber}\n");
         if (isEndGame) return;
         turnNumber++;
-        currentPlayerNumber = turnNumber % 2;
-        currentPlayer = players[currentPlayerNumber];
-        OtherPlayer().HighlightScoreGrid(false);
-        currentPlayer.HighlightScoreGrid(true);
-        SetComponentsInteractable(localPlayerNumber == currentPlayerNumber);
+        // currentPlayerNumber = turnNumber % 2;
+        // currentPlayer = players[currentPlayerNumber];
+        var localPlayerNumber = NetworkManager.Singleton.IsHost ? 0 : 1;
+        GetOtherPlayer().HighlightScoreGrid(false);
+        GetCurrentPlayer().HighlightScoreGrid(true);
+        //var isLocalPlayer = localPlayerNumber == GetCurrentPlayer().number;
+        SetComponentsInteractable(GetCurrentPlayer().isLocal);
         print(
-            $"~UpdateBoardTwo.NextTurn turnNumber {turnNumber} currentPlayerNumber {currentPlayerNumber} currentPlayer.nam {currentPlayer.name} localPlayerNumber {localPlayerNumber} \n");
+            $"~UpdateBoardTwo.NextTurn turnNumber {turnNumber}  currentPlayer {GetCurrentPlayer()}\n");
     }
 
     protected void SetComponentsInteractable(bool isInteractable) {
@@ -51,15 +51,7 @@ public class UpdateBoardTwo : UpdateBoardAbstract {
         inputWord.SetInteractable(isInteractable);
         wordGrid1.SetInteractable(isInteractable);
         wordGrid2.SetInteractable(isInteractable);
-        serviceLocator.headerPanelCanvasGroup.alpha = isInteractable ? 1 : (float).5;
-    }
-
-    protected virtual void UpdateButtonsInteractable(bool isInteractable) {
-        print($"~UpdateBoardTwo.UpdateButtonsInteractable  isInteractable {isInteractable}\n");
-        var buttons = updateButtons.GetComponentsInChildren<Button>();
-        foreach (var button in buttons) {
-            //print($"~UpdateBoardTwo.UpdateButtonsInteractable  button {button}\n");
-            button.interactable = isInteractable;
-        }
+        serviceLocator.headerPanelCanvasGroup.alpha = isInteractable ? 1 : (float).1;
+        //serviceLocator.updateBoardCanvasGroup.alpha = isInteractable ? 1 : (float).1;
     }
 }

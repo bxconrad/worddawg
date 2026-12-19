@@ -33,6 +33,7 @@ public class ToastMaster : MonoBehaviour {
         scoreText.text = player.currentWord != null
             ? player.currentScore.ToString().PadRight(5) + player.currentWord.score
             : "0     0";
+        print($"~ToastMaster.UpdateScoreText  {scoreText.text} ");
     }
 
     public void ShowToastMessage(Player player) {

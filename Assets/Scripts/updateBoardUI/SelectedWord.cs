@@ -86,12 +86,12 @@ public class SelectedWord : MonoBehaviour, IDragHandler, IEndDragHandler {
             if (i < wordChars.Length) {
                 tile.gameObject.SetActive(true);
                 tile.SetLetter(wordChars[i].ToString());
-                tile.SetState(Tile.State.unselectedState);
+                tile.SetState(BaseTile.State.unselectedState);
             }
             else {
                 tile.SetLetter("");
                 tile.gameObject.SetActive(false);
-                tile.SetState(Tile.State.selectedState);
+                tile.SetState(BaseTile.State.selectedState);
                 tile.RemoveAllListeners();
             }
         }
@@ -100,7 +100,7 @@ public class SelectedWord : MonoBehaviour, IDragHandler, IEndDragHandler {
     public void ResetStateUnselected() {
         foreach (var tile in tiles) {
             if ("".Equals(tile.letter)) return;
-            tile.SetState(Tile.State.unselectedState);
+            tile.SetState(BaseTile.State.unselectedState);
         }
     }
 

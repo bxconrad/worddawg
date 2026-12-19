@@ -9,7 +9,7 @@ public class BTile : BaseTile {
         //       " inputword {" + inputWord.GetWordText() + "}\n");
         if (IsSelected()) {
             inputWord.RemoveLetter(this);
-            SetState(Tile.State.unselectedState);
+            SetState(State.unselectedState);
         }
         else {
             SelectLetter();
@@ -21,7 +21,7 @@ public class BTile : BaseTile {
         if (IsUnselected()) {
             inputWord.AddLetter(this);
             // print("~BTile.SelectLetter  inputText " + inputText + " inputText.text {" + inputText.text + "}\n");
-            SetState(Tile.State.selectedState);
+            SetState(State.selectedState);
         }
     }
 }

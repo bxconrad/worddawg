@@ -34,9 +34,9 @@ public class WordGrid : MonoBehaviour {
 
     public void Initialize() {
         updateBoard = ServiceLocator.instance.updateBoard;
-        print("~WordGrid.InitializeWord beforeDestroy \n");
+        print("~WordGrid.Initialize Destroy children \n");
         foreach (Transform child in transform) {
-            print("~WordGrid.InitializeWord destroying " + child.gameObject.name + "\n");
+            // print("~WordGrid.InitializeWord destroying " + child.gameObject.name + "\n");
             Destroy(child.gameObject);
         }
     }
@@ -148,6 +148,7 @@ public class WordGrid : MonoBehaviour {
     }
 
     public void DestroyDisplayButtonForWordObject(Word word) {
+        print($"~WordGrid.DestroyDisplayButtonForWordObject word {word}\n");
         var button = FindDisplayButtonForWordObjectById(word);
         if (button != null) {
             Destroy(button.gameObject);

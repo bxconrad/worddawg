@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using EasyUI.Toast;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /*
  * fix countdownTimer stuff - should be in update
@@ -14,15 +12,13 @@ using UnityEngine.UI;
  */
 public class GameManager : MonoBehaviour {
     [Header("UI")] [SerializeField] private GameObject endGameContainer;
+
     [SerializeField] private GameObject prefsContainer;
-    [SerializeField] private GameObject settingsContainer;
-    [SerializeField] private GameObject settingsWidget;
+    [SerializeField] private CanvasGroup settingsWidget;
     [SerializeField] private GameObject timeScorePanel;
     [SerializeField] private GameObject logoImage2;
     [SerializeField] private CountdownTimer countdownTimer;
-
     [SerializeField] private ToastMaster toastMaster;
-
     [SerializeField] private BetterRack betterRack;
     [SerializeField] private Stats stats;
     [SerializeField] private StatsTwoPlayer statsTwoPlayer;
@@ -32,31 +28,20 @@ public class GameManager : MonoBehaviour {
     [SerializeField] private LogoImage logoImage;
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private TextMeshProUGUI countdownText;
-
     [SerializeField] private CanvasGroup lobbyCanvasGroup;
     [SerializeField] private GameObject gameManagerHorizontalLayoutGo;
     [SerializeField] private HostOrJoinController hostOrJoinController;
     [SerializeField] private GameObject updateBoardGo;
     [SerializeField] private UpdateBoardFactory updateBoardFactory;
     [SerializeField] private CanvasGroup gameManagerCanvasGroup;
+    [SerializeField] private GameObject settingsButton;
+
     public UpdateBoardAbstract updateBoard;
-    private readonly List<Image> panelImages = new();
-
-    private UpdateBoardAbstract lastUpdateBoard;
-
-    private string lastUpdateBoardName;
-    private Type lastUpdateBoardType;
-
-
-    private Player player;
-    private Player player2;
-    private Type updateBoardType;
 
     /* Will run second in Start order as defined in project properties.
      ServiceLocator runs first so UpdateBoard can get a reference to it.
      UpdateBoard runs third, before other components that want a reference to it.
      */
-
     public void Awake() {
         print("~GameManager.Awake \n");
         gameManagerHorizontalLayoutGo.SetActive(true);
@@ -69,31 +54,39 @@ public class GameManager : MonoBehaviour {
     }
 
     private void OnEnable() {
-        print("~GameManager.OnEnable\n");
+        //print("~GameManager.OnEnable\n");
         EventManager.Instance.OnGameStart += OnGameStartEvent;
         EventManager.Instance.OnGameEnd += OnGameEndEvent;
         EventManager.Instance.OnRepeatGame += OnRepeatGameEvent;
+        EventManager.Instance.OnGameManagerInitialize += OnGameManagerInitializeEvent;
     }
 
     private void OnDisable() {
-        print("~GameManager.OnDisable\n");
+        //print("~GameManager.OnDisable\n");
         EventManager.Instance.OnGameStart -= OnGameStartEvent;
         EventManager.Instance.OnRepeatGame -= OnRepeatGameEvent;
         EventManager.Instance.OnGameEnd -= OnGameEndEvent;
+        EventManager.Instance.OnGameManagerInitialize -= OnGameManagerInitializeEvent;
     }
 
-    public void Initialize() {
-        print("~GameManager.Initialize\n");
+    private void OnGameManagerInitializeEvent(object sender, EventArgs eventArgs) {
+        print("~GameManager.OnGameManagerInitializeEvent\n");
         Toast.Dismiss();
         CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
+        settingsButton.SetActive(true);
         InactivateOtherCanvases();
-        settingsWidget.SetActive(true);
         // end components
         countdownTimer.EndTimer();
         toastMaster.End();
         gameParameters.Initialize();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        //  await lobbyReturnHandler.PrepareLobbyForRematchAsync();
+    }
+
+    public void Initialize() {
+        print("~GameManager.Initialize call TriggerOnGameManagerInitialize\n");
+        EventManager.Instance.TriggerOnGameManagerInitialize();
     }
 
     // called by a button push on the host.
@@ -116,26 +109,27 @@ public class GameManager : MonoBehaviour {
     // UpdateBoardHosted.Start calls EventManager.TriggerOnClientStartedRpc to let host know when client starts
     // UpdateBoardHosted.OnNotifyClientStarted calls EventManager.TriggerOnHostStarted which calls base.NewGame and things actually start
     private void OnGameStartEvent(object sender, EventArgs eventArgs) {
-        print($"~GameManager.OnGameStartEvent updateBoard {updateBoard} \n");
+        print($"~*~GameManager.OnGameStartEvent updateBoard {updateBoard}  gameParameters {gameParameters}\n");
+        // print("~*~GameManager.OnGameStartEvent call GPI\n");
         gameParameters.Initialize();
+        //print("~*~GameManager.OnGameStartEvent after GPI\n");
         gameParameters.gameMode = Stats.PREFS_ST_MODE_HOSTED;
         gameParameters.numLetters = MyPrefs.DEFAULT_NUM_LETTERS_TWO_PLAYER;
         gameParameters.numLetters = 20;
         gameParameters.isHosted = true;
+        gameParameters.dealerSeed = 2;
+        print($"~*~GameManager.OnGameStartEvent call NewGame gameParameters {gameParameters} \n");
         NewGame();
     }
 
 
     private void NewGame() {
-        print($"~GameManager.NewGame {gameParameters}\n");
-        // SceneManager.LoadScene("MyWordScene");
+        print($"~*~GameManager.NewGame {gameParameters}\n");
         EndPreviousGame();
         updateBoard = updateBoardFactory.SelectBoardForCurrentMode(gameParameters);
         print(
-            $"~GameManager.NewGame afterUBF  GetType {updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
+            $"~*~GameManager.NewGame Call UB.NewGame() GetType {updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
         updateBoard.NewGame();
-        print(
-            $"~GameManager.NewGame after updateBoard.NewGame  GetType{updateBoard.GetType()} GetEntityId {updateBoard.GetEntityId()} slId {ServiceLocator.instance.updateBoard.GetEntityId()}\n");
     }
 
     private void EndPreviousGame() {
@@ -150,7 +144,8 @@ public class GameManager : MonoBehaviour {
 
         audioSource.mute = !Settings.GetIsSound();
         CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
-        settingsWidget.SetActive(false);
+        //CanvasGroupHandler.InactivateCanvasGroup(settingsWidget);
+        settingsButton.SetActive(false);
     }
 
 
@@ -241,17 +236,12 @@ public class GameManager : MonoBehaviour {
 
 
     public void OpenSettings() {
-        print("~GameManager.OpenSettings \n");
-        var isGameManagerActive = settingsContainer.activeSelf;
+        var isOpen = settingsWidget.alpha == 1;
+        print($"~GameManager.OpenSettings alpha {settingsWidget.alpha}\n");
         InactivateOtherCanvases();
-        settingsContainer.SetActive(!isGameManagerActive);
-        gameObject.SetActive(isGameManagerActive);
-        if (gameManagerCanvasGroup.alpha > 0) {
-            CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
-        }
-        else {
-            CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
-        }
+        CanvasGroupHandler.ToggleCanvasGroup(settingsWidget, isOpen);
+        CanvasGroupHandler.ToggleCanvasGroup(gameManagerCanvasGroup, !isOpen);
+        print($"~GameManager.OpenSettings isSettingsActive {settingsWidget.alpha}\n");
     }
 
     public void RepeatGame() {
@@ -343,7 +333,7 @@ public class GameManager : MonoBehaviour {
         Application.OpenURL("https://sites.google.com/view/worddawg/howtoplayvideo");
     }
 
-//bcdo move to canvasManager
+    //bcdo move to canvasManager
     private void InactivateOtherCanvases() {
         print($"~GameManager.InactivateOtherCanvases eg {endGameContainer}\n");
         timeScorePanel.SetActive(false); // may move to UpdateBoard
@@ -353,104 +343,7 @@ public class GameManager : MonoBehaviour {
         endGameContainer.SetActive(false);
         prefsContainer.SetActive(false);
         timeScorePanel.SetActive(false);
-        settingsContainer.SetActive(false);
+        CanvasGroupHandler.InactivateCanvasGroup(settingsWidget);
         helpDisplay.Initialize();
     }
 }
-
-// private bool UpdateBoardFactoryForNewGame() {
-//     print($"~GameManager.UpdateBoardFactoryForNewGame ub {updateBoard} gp {gameParameters.gameMode}\n");
-//
-//     if (updateBoard != null) {
-//         updateBoard.enabled = false;
-//         Destroy(updateBoard);
-//         updateBoard = null;
-//     }
-//
-//     Type nextBoardType;
-//     if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
-//         nextBoardType = typeof(UpdateBoardHosted);
-//     }
-//     else if (gameParameters.isBot) {
-//         nextBoardType = typeof(UpdateBoardBot);
-//     }
-//     else {
-//         nextBoardType = typeof(UpdateBoardSolo);
-//     }
-//
-//     updateBoard = updateBoardGo.AddComponent(nextBoardType) as UpdateBoardAbstract;
-//     print($"~GameManager.UpdateBoardFactoryForNewGame ub {updateBoard} nb {nextBoardType}\n");
-//     ServiceLocator.instance.updateBoard = updateBoard;
-//
-//     if (updateBoard != null) {
-//         updateBoard.NewGame();
-//     }
-//     return true;
-// }
-//
-// private bool xxUpdateBoardFactoryForNewGame() {
-//     print($"~GameManager.UpdateBoardFactoryForNewGame {gameParameters.gameMode}\n");
-//
-//     Type nextBoardType;
-//     if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
-//         nextBoardType = typeof(UpdateBoardHosted);
-//     }
-//     else if (gameParameters.isBot) {
-//         nextBoardType = typeof(UpdateBoardBot);
-//     }
-//     else {
-//         nextBoardType = typeof(UpdateBoardSolo);
-//     }
-//
-//     // If we create a new updateBoard, it will run NewGame on Awake; if not, call from here.
-//     if (nextBoardType != lastUpdateBoardType) {
-//         if (updateBoard != null) {
-//             print($"~GameManager.UpdateBoardFactoryForNewGame destroying previous {updateBoard.GetType().Name}\n");
-//             Destroy(updateBoard);
-//             updateBoard = null;
-//         }
-//
-//         lastUpdateBoardType = nextBoardType;
-//         updateBoard = updateBoardGo.AddComponent(nextBoardType) as UpdateBoardAbstract;
-//         ServiceLocator.instance.updateBoard = updateBoard;
-//
-//         print($"~GameManager.UpdateBoardFactoryForNewGame new type {nextBoardType} \n");
-//         return false;
-//     }
-//
-//     updateBoard.NewGame();
-//     print($"~GameManager.UpdateBoardFactoryForNewGame same type {nextBoardType} \n");
-//     return true;
-// }
-//
-// private bool xUpdateBoardFactoryForNewGame() {
-//     print($"~GameManager.UpdateBoardFactoryForNewGame {gameParameters.gameMode}\n");
-//     if (Stats.PREFS_ST_MODE_HOSTED.Equals(gameParameters.gameMode)) {
-//         updateBoardType = typeof(UpdateBoardHosted);
-//     }
-//     else if (gameParameters.isBot) {
-//         updateBoardType = typeof(UpdateBoardBot);
-//     }
-//     else {
-//         updateBoardType = typeof(UpdateBoardSolo);
-//     }
-//
-//     // If we create a new updateBoard, it will run NewGame on Awake, If not call from here.
-//     if (updateBoardType != lastUpdateBoardType) {
-//         // creating new updateBoard
-//         lastUpdateBoardType = updateBoardType;
-//         updateBoard = updateBoardGo.AddComponent(updateBoardType) as UpdateBoardAbstract;
-//         // if (lastUpdateBoardType != null) {
-//         //     print($"~GameManager.UpdateBoardFactoryForNewGame  lastUpdateBoard {lastUpdateBoard}\n");
-//         //     lastUpdateBoard.enabled = false;
-//         //     lastUpdateBoard = null;
-//         // }
-//         // lastUpdateBoard = updateBoard;
-//         ServiceLocator.instance.updateBoard = updateBoard;
-//         print($"~GameManager.UpdateBoardFactoryForNewGame new type {updateBoardType} \n");
-//         return false;
-//     }
-//     updateBoard.NewGame();
-//     print($"~GameManager.UpdateBoardFactoryForNewGame same type {updateBoardType} \n");
-//     return true;
-// }

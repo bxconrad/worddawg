@@ -9,16 +9,18 @@ public class Player {
     public readonly WordGrid wordGrid;
     public bool isBot;
     public string longestWord = "";
+    public int number;
 
     public Player(string name) {
         this.name = name;
     }
 
-    public Player(string aname, WordGrid awordGrid, ScoreGrid ascoreGrid) {
+    public Player(string aname, WordGrid awordGrid, ScoreGrid ascoreGrid, int anumber) {
         name = aname;
         wordGrid = awordGrid;
         scoreGrid = ascoreGrid;
         created = DateTime.Now;
+        number = anumber;
         Initialize();
     }
 
@@ -52,7 +54,7 @@ public class Player {
 
     public void UpdateScoreGrid() {
         var currentWordScore = currentWord != null ? currentWord.score : 0;
-        MonoBehaviour.print($"~Player.UpdateScoreText currentScore {currentScore} currentWord {currentWord}\n");
+        MonoBehaviour.print($"~Player.UpdateScoreGrid currentScore {currentScore} currentWord {currentWord}\n");
         scoreGrid.totalScore.text = currentScore.ToString().PadRight(5) + currentWordScore;
     }
 
@@ -92,14 +94,17 @@ public class Player {
     }
 
     public void UpdateScoreForReplaceRack(int points) {
-        var subtractPoints = isBot ? points * -1 : Math.Min(currentScore, points) * -1;
+        //don't go below 0. so if current score is less than the amount we are subtracting, only subtract that amount
+        // ie current score is 30, we ask to subtract 50, only subtract 30
+        var subtractPoints = isBot ? points : Math.Max(currentScore * -1, points);
         currentScore += subtractPoints;
         scoreGrid.totalScore.text = currentScore.ToString().PadRight(5) + subtractPoints;
+        MonoBehaviour.print($"~Player.UpdateScoreForReplaceRack text {scoreGrid.totalScore.text} \n");
         MonoBehaviour.print($"~Player.UpdateScoreForReplaceRack subtractPoints {subtractPoints}  points {points}\n");
     }
 
     public override string ToString() {
-        return $"CurrentScore: Name: {name} isLocal {isLocal} {currentScore}, IsBot: {isBot}";
+        return $"Player: Name: {name} isLocal {isLocal} {currentScore}, IsBot: {isBot}";
     }
 
     private sealed class CreatedEqualityComparer : IEqualityComparer<Player> {
