@@ -4,9 +4,6 @@ using UnityEngine.UI;
 
 // note: there are three different tile prefabs probably because i didn't know what i was doing
 public abstract class BaseTile : MonoBehaviour {
-    // had to do this field as serializedField
-    [SerializeField] private CanvasGroup canvasGroup;
-
     private Image image;
     private Color originalColor;
     public State state;
@@ -24,12 +21,7 @@ public abstract class BaseTile : MonoBehaviour {
         button = GetComponentInChildren<Button>();
     }
 
-    // using canvasGroup as setting button.interactable changed the color
-    public void SetInteractable(bool isInteractable) {
-        canvasGroup.blocksRaycasts = isInteractable;
-    }
-
-    public bool IsSelected() {
+     public bool IsSelected() {
         return state != null && State.SELECTED.Equals(state.name);
     }
 

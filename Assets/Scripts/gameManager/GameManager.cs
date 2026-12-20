@@ -72,8 +72,10 @@ public class GameManager : MonoBehaviour {
     private void OnGameManagerInitializeEvent(object sender, EventArgs eventArgs) {
         print("~GameManager.OnGameManagerInitializeEvent\n");
         Toast.Dismiss();
-        CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
+        //CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
+        gameManagerCanvasGroup.gameObject.SetActive(true);
         settingsButton.SetActive(true);
+        //bcdo stop any previous updateBoard
         InactivateOtherCanvases();
         // end components
         countdownTimer.EndTimer();
@@ -86,6 +88,7 @@ public class GameManager : MonoBehaviour {
 
     public void Initialize() {
         print("~GameManager.Initialize call TriggerOnGameManagerInitialize\n");
+        gameManagerCanvasGroup.gameObject.SetActive(true);
         EventManager.Instance.TriggerOnGameManagerInitialize();
     }
 
@@ -143,8 +146,8 @@ public class GameManager : MonoBehaviour {
         UpdateTimeScorePanel(); // bcdo low, move to updateBoard
 
         audioSource.mute = !Settings.GetIsSound();
-        CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
-        //CanvasGroupHandler.InactivateCanvasGroup(settingsWidget);
+        //CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
+        gameManagerCanvasGroup.gameObject.SetActive(false);
         settingsButton.SetActive(false);
     }
 
@@ -186,7 +189,8 @@ public class GameManager : MonoBehaviour {
     public void NewCustomGamePlay() {
         print("~GameManager.NewCustomGamePlay \n");
         prefsContainer.SetActive(false);
-        CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
+        //CanvasGroupHandler.ActivateCanvasGroup(gameManagerCanvasGroup);
+        gameManagerCanvasGroup.gameObject.SetActive(true);
         InitializeCustomGameParameters();
         NewGame();
     }
@@ -196,7 +200,8 @@ public class GameManager : MonoBehaviour {
         print("~GameManager.NewCustomGamePrefs \n");
         Toast.Dismiss();
         prefsContainer.SetActive(true);
-        CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
+        //CanvasGroupHandler.InactivateCanvasGroup(gameManagerCanvasGroup);
+        gameManagerCanvasGroup.gameObject.SetActive(false);
     }
 
     public void NewBotGame(int level) {
@@ -240,7 +245,9 @@ public class GameManager : MonoBehaviour {
         print($"~GameManager.OpenSettings alpha {settingsWidget.alpha}\n");
         InactivateOtherCanvases();
         CanvasGroupHandler.ToggleCanvasGroup(settingsWidget, isOpen);
-        CanvasGroupHandler.ToggleCanvasGroup(gameManagerCanvasGroup, !isOpen);
+        //CanvasGroupHandler.ToggleCanvasGroup(gameManagerCanvasGroup, !isOpen);
+        gameManagerCanvasGroup.gameObject.SetActive(isOpen);
+
         print($"~GameManager.OpenSettings isSettingsActive {settingsWidget.alpha}\n");
     }
 

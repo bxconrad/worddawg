@@ -11,19 +11,14 @@ public class Dealer : MonoBehaviour {
     [SerializeField] private CountdownTimer countDown;
     [SerializeField] private GameManager gameManager;
     [SerializeField] private GameParameters gameParameters;
-    [SerializeField] private AudioSource audioSource;
     private readonly List<string> letters = new();
     private int consMax;
     private string currentRackLetters;
     private Random dealerSeed;
-    private AudioClip howl;
     private int lengthForDuplicates;
     private int numLettersDealt;
     private int vowelMax;
 
-    public void Awake() {
-        howl = Resources.Load("dogHowlingAtMoon") as AudioClip;
-    }
 
     public void OnEnable() {
         print("~Dealer.OnEnable \n");
@@ -111,7 +106,7 @@ public class Dealer : MonoBehaviour {
             print(
                 $"~Dealer.Deal calling endGame  currentRackLetters {currentRackLetters} numLettersNeeded {numLettersNeeded}\n");
             // bcHack. audio would not play in EndGame so we do it here.
-            audioSource.PlayOneShot(howl);
+            SoundManager.Instance.PlaySound(SoundManager.SoundId.Howl);
             EventManager.Instance.TriggerOnGameEnd();
             _ = gameManager.EndGame();
             return;

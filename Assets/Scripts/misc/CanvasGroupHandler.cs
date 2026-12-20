@@ -68,6 +68,13 @@ public class CanvasGroupHandler : MonoBehaviour {
         canvasGroup.interactable = false;
     }
 
+    public static void DimCanvasGroup(CanvasGroup canvasGroup) {
+        // print("~CanvasGroupHandler.InactivateCanvasGroup\n");
+        canvasGroup.alpha = (float).3;
+        canvasGroup.blocksRaycasts = false;
+        canvasGroup.interactable = false;
+    }
+
     public static void ActivateCanvasGroup(CanvasGroup canvasGroup) {
         //print("~CanvasGroupHandler.ActivateCanvasGroup\n");
         canvasGroup.alpha = 1;

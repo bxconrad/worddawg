@@ -39,6 +39,8 @@ public class WordGrid : MonoBehaviour {
             // print("~WordGrid.InitializeWord destroying " + child.gameObject.name + "\n");
             Destroy(child.gameObject);
         }
+        canvasGroup.alpha = 1;
+        canvasGroup.interactable = true;
     }
 
 
@@ -93,7 +95,7 @@ public class WordGrid : MonoBehaviour {
     public void SetInteractable(bool isInteractable) {
         //print("~WordGrid.SetInteractable " + isInteractable + "\n");
         if (!isInteractable) {
-            canvasGroup.alpha = (float).5;
+            canvasGroup.alpha = (float).3;
             canvasGroup.interactable = false;
         }
         else {

@@ -7,20 +7,13 @@ public class ToastMaster : MonoBehaviour {
     [SerializeField] private GameParameters gameParameters;
     [SerializeField] private LogoImage logoImage;
     [SerializeField] private LogoImage logoImage2;
-    [SerializeField] private AudioSource audioSource;
-    public TMP_Text scoreText;
 
+    public TMP_Text scoreText;
     private readonly Color toastColor = new(0, .5f, 0, 1);
-    private AudioClip howl;
-    private AudioClip labBark;
     private int letterScore;
     private Transform[] logoImages;
-    private AudioClip woof;
 
     public void Awake() {
-        howl = Resources.Load("dogHowlingAtMoon") as AudioClip;
-        woof = Resources.Load("dogWoof") as AudioClip;
-        labBark = Resources.Load("labradorBarkingShort") as AudioClip;
         logoImages = new[] { logoImage.transform, logoImage2.transform };
     }
 
@@ -46,7 +39,7 @@ public class ToastMaster : MonoBehaviour {
         Toast.Dismiss();
         if (player.currentWord.isDogBonusWord) {
             print("~ToastMaster.SendToastMessage howl ");
-            audioSource.PlayOneShot(howl);
+            SoundManager.Instance.PlaySound(SoundManager.SoundId.Howl);
             var dogBonus = player.isBot ? 100 : 250;
             msg = $"Arooo! Special {dogBonus} Point Word Dawg Bonus for {wordContents}!!!\n";
             _ = transformShaker.ABeginRandomSpins(logoImages, .3f, 4);
@@ -58,7 +51,7 @@ public class ToastMaster : MonoBehaviour {
         if (wordContents.Length - player.currentWord.GetPreviousDisplayContents().Length >=
             gameParameters.numRackLetters) {
             print("~ScoreManager.SendToastMessage 100 bonus ");
-            audioSource.PlayOneShot(howl);
+            SoundManager.Instance.PlaySound(SoundManager.SoundId.Howl);
             msg += "100 Point Bonus for using all letters!!! Great Job!";
             _ = transformShaker.ABeginRandomSpins(logoImages, .3f, 4);
         }
@@ -67,10 +60,10 @@ public class ToastMaster : MonoBehaviour {
             toastTime = 2f;
 
             if (wordScore > 200) {
-                audioSource.PlayOneShot(labBark);
+                SoundManager.Instance.PlaySound(SoundManager.SoundId.Bark);
             }
             else {
-                audioSource.PlayOneShot(woof);
+                SoundManager.Instance.PlaySound(SoundManager.SoundId.Woof);
             }
 
             msg = $"{wordScore} points! " + ComplimentHandler.instance.GetRandomCompliment();

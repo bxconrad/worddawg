@@ -2,13 +2,6 @@
 using Random = UnityEngine.Random;
 
 public class UpdateBoardHosted : UpdateBoardTwo {
-    protected void Start() {
-        print("~UpdateBoardHosted.Start");
-        // if (NetworkManager.Singleton.IsClient) {
-        //     TriggerClientStarted();
-        // }
-    }
-
     protected override void OnEnable() {
         base.OnEnable();
         print($"~UpdateBoardHosted.OnEnable  {GetType()}");
@@ -63,9 +56,7 @@ public class UpdateBoardHosted : UpdateBoardTwo {
             $"~*~~UpdateBoardHosted.OnNotifyClientStartedEvent {eventArgs.userName} isHost {EventManager.Instance.IsHost} ");
         opponentName = eventArgs.userName;
         // notify back to the client to start after the host has started
-        // if (EventManager.Instance.IsHost) {
         EventManager.Instance.TriggerOnHostStartedRpc(gameParameters.userName + "-HOST");
-        //  }
         print("~UpdateBoardHosted.OnNotifyClientStartedEvent call base.NewGame ");
         CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
         base.NewGame();

@@ -1,9 +1,7 @@
 using EasyUI.Toast;
-using Unity.Netcode;
 using UnityEngine;
 
 public class UpdateBoardTwo : UpdateBoardAbstract {
-    // private int localPlayerNumber;
     protected string opponentName { get; set; }
 
 
@@ -33,25 +31,32 @@ public class UpdateBoardTwo : UpdateBoardAbstract {
     protected override void NextTurn() {
         print($"~UpdateBoardTwo.NextTurn turnNumber {turnNumber}\n");
         if (isEndGame) return;
+        // notify local player when opponent makes a move
+        if (!GetCurrentPlayer().isLocal) {
+            SoundManager.Instance.PlaySound(SoundManager.SoundId.Bark);
+        }
         turnNumber++;
-        // currentPlayerNumber = turnNumber % 2;
-        // currentPlayer = players[currentPlayerNumber];
-        var localPlayerNumber = NetworkManager.Singleton.IsHost ? 0 : 1;
         GetOtherPlayer().HighlightScoreGrid(false);
         GetCurrentPlayer().HighlightScoreGrid(true);
-        //var isLocalPlayer = localPlayerNumber == GetCurrentPlayer().number;
         SetComponentsInteractable(GetCurrentPlayer().isLocal);
         print(
             $"~UpdateBoardTwo.NextTurn turnNumber {turnNumber}  currentPlayer {GetCurrentPlayer()}\n");
     }
 
     protected void SetComponentsInteractable(bool isInteractable) {
-        UpdateButtonsInteractable(isInteractable);
-        betterRack.SetInteractable(isInteractable);
-        inputWord.SetInteractable(isInteractable);
-        wordGrid1.SetInteractable(isInteractable);
-        wordGrid2.SetInteractable(isInteractable);
-        serviceLocator.headerPanelCanvasGroup.alpha = isInteractable ? 1 : (float).1;
-        //serviceLocator.updateBoardCanvasGroup.alpha = isInteractable ? 1 : (float).1;
+        if (isInteractable) {
+            CanvasGroupHandler.ActivateCanvasGroup(betterRack.GetComponent<CanvasGroup>());
+            CanvasGroupHandler.ActivateCanvasGroup(serviceLocator.headerPanelCanvasGroup);
+            CanvasGroupHandler.ActivateCanvasGroup(serviceLocator.updateButtons.GetComponent<CanvasGroup>());
+            CanvasGroupHandler.ActivateCanvasGroup(wordGrid1.GetComponent<CanvasGroup>());
+            CanvasGroupHandler.ActivateCanvasGroup(wordGrid2.GetComponent<CanvasGroup>());
+        }
+        else {
+            CanvasGroupHandler.DimCanvasGroup(betterRack.GetComponent<CanvasGroup>());
+            CanvasGroupHandler.DimCanvasGroup(serviceLocator.headerPanelCanvasGroup);
+            CanvasGroupHandler.DimCanvasGroup(serviceLocator.updateButtons.GetComponent<CanvasGroup>());
+            CanvasGroupHandler.DimCanvasGroup(wordGrid1.GetComponent<CanvasGroup>());
+            CanvasGroupHandler.DimCanvasGroup(wordGrid2.GetComponent<CanvasGroup>());
+        }
     }
 }

@@ -22,7 +22,7 @@ public class ScoreGrid : MonoBehaviour {
 
     public void DisplayInactiveTurn() {
         //var myColor = new Color(.5f, .5f, .5f, 1.0f);
-        image.color = Color.red;
+        image.color = Color.white;
         //userName.color = Color.black; 
         userName.fontStyle = FontStyles.Normal;
         //totalScore.color = Color.black; 

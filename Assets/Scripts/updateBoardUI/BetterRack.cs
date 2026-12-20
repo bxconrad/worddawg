@@ -17,23 +17,6 @@ public class BetterRack : MonoBehaviour {
         Initialize();
     }
 
-    // private void OnEnable() {
-    //     print("~BetterRack.OnEnable");
-    //     EventManager.Instance.OnRackChanged += OnRackChangedEvent;
-    // }
-    //
-    // private void OnDisable() {
-    //     print("~BetterRack.OnDisable");
-    //     EventManager.Instance.OnRackChanged -= OnRackChangedEvent;
-    // }
-    //
-    // private void OnRackChangedEvent(object sender, EventManager.RackContentsEventArgs e) {
-    //     print($"~BetterRack.OnRackChangedEvent rackLetters {e.rackLetters}");
-    //     rackLetters = e.rackLetters;
-    //     ClearRack(); //bcdo could be smarter about this
-    //     InitializeTiles();
-    //     ServiceLocator.instance.updateBoard.NextTurn();
-    // }
     public void UpdateRack(string letters) {
         print($"~BetterRack.UpdateRack letters {letters}");
         rackLetters = letters;
@@ -74,17 +57,6 @@ public class BetterRack : MonoBehaviour {
             //    print("~BetterRack.InitializeTiles i " + i + "\n");
             tiles[i].SetLetter(wordChars[i].ToString());
             tiles[i].SetState(BaseTile.State.unselectedState);
-        }
-    }
-
-    public void SetInteractable(bool isInteractable) {
-        if (!isInteractable) {
-            canvasGroup.alpha = (float).5;
-            canvasGroup.interactable = false;
-        }
-        else {
-            canvasGroup.alpha = 1;
-            canvasGroup.interactable = true;
         }
     }
 
@@ -206,11 +178,11 @@ public class BetterRack : MonoBehaviour {
         return numRemoved;
     }
 
-    public void ToggleTiles(bool isActive) {
-        foreach (var tile in tiles) {
-            tile.SetInteractable(isActive);
-        }
-    }
+    // public void ToggleTiles(bool isActive) {
+    //     foreach (var tile in tiles) {
+    //         tile.SetInteractable(isActive);
+    //     }
+    // }
 
     public void InitializeTilesCoroutine(string word) {
         print("~BetterRack.InitializeTilesCoroutine\n");

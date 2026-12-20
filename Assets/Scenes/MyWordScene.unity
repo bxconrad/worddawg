@@ -11864,7 +11864,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 578828911}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -13783,6 +13783,7 @@ GameObject:
   - component: {fileID: 616468470}
   - component: {fileID: 616468469}
   - component: {fileID: 616468468}
+  - component: {fileID: 616468472}
   m_Layer: 0
   m_Name: WordGridScrollPanel2
   m_TagString: Untagged
@@ -13898,6 +13899,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 616468466}
   m_CullTransparentMesh: 1
+--- !u!225 &616468472
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616468466}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &616634725
 GameObject:
   m_ObjectHideFlags: 0
@@ -22295,7 +22308,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SAME GAME
+  m_text: Rematch!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 58c7117d84a8e8d4b9f2e8edf221c9c2, type: 2}
   m_sharedMaterial: {fileID: -7570881998808621712, guid: 58c7117d84a8e8d4b9f2e8edf221c9c2, type: 2}
@@ -30432,7 +30445,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SELECT GAME
+  m_text: Select Game
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 58c7117d84a8e8d4b9f2e8edf221c9c2, type: 2}
   m_sharedMaterial: {fileID: -7570881998808621712, guid: 58c7117d84a8e8d4b9f2e8edf221c9c2, type: 2}
@@ -42151,6 +42164,7 @@ GameObject:
   - component: {fileID: 1792496961}
   - component: {fileID: 1792496960}
   - component: {fileID: 1792496963}
+  - component: {fileID: 1792496964}
   m_Layer: 0
   m_Name: WordGridScrollpanel1
   m_TagString: Untagged
@@ -42266,6 +42280,18 @@ MonoBehaviour:
   m_FlexibleWidth: 1
   m_FlexibleHeight: 1
   m_LayoutPriority: 1
+--- !u!225 &1792496964
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1792496958}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1802076726
 GameObject:
   m_ObjectHideFlags: 0
@@ -45175,6 +45201,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1933399651}
   - component: {fileID: 1933399652}
+  - component: {fileID: 1933399653}
   m_Layer: 0
   m_Name: AudioHolder
   m_TagString: Untagged
@@ -45298,6 +45325,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1933399653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933399650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e3f4bc5a3e64e09a051f4188594b389, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScriptsAsm::SoundManager
+  audioSource: {fileID: 1933399652}
 --- !u!1 &1933405360
 GameObject:
   m_ObjectHideFlags: 0
@@ -50300,7 +50340,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7574649395014543250}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0

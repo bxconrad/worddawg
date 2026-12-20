@@ -128,12 +128,8 @@ public abstract class UpdateBoardAbstract : MonoBehaviour {
         dummyPanel.SetActive(true);
 
         // could be not interactable from previous two player game
-        betterRack.SetInteractable(true);
-        inputWord.SetInteractable(true);
-        wordGrid1.SetInteractable(true);
         UpdateButtonsInteractable(true);
 
-        // CanvasGroupHandler.instance.FadeIn(serviceLocator.updateBoardCanvasGroup);
         CanvasGroupHandler.ActivateCanvasGroup(serviceLocator.updateBoardCanvasGroup);
     }
 
